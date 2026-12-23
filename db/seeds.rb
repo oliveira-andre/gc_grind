@@ -1,9 +1,15 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Starting data from the sheet. Safe in every environment and any number of times: it only creates the
+# characters that do not exist yet and never changes one that does.
+YAML.load_file(Rails.root.join("db/seeds/characters.yml")).each.with_index(1) do |entry, position|
+  next if Character.exists?(name: entry.fetch("name"))
+
+  owned = entry.fetch("owned")
+  props = entry.fetch("props", {})
+
+  Character.transaction do
+    character = Character.create!(entry.except("owned", "props").merge(position:))
+    character.pieces.each do |piece|
+      piece.update!(owned: owned.include?(piece.kind), props: props.fetch(piece.kind, []))
+    end
+  end
+end

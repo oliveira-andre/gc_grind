@@ -1,0 +1,296 @@
+- name: EREB
+  power_k: 750
+  dungeons_done: [calnat, ilusoes, void_123, void_4]
+  tier: caos
+  infinito_3: true
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, diadema, facas, escudo, anel, brinco, piercing]
+  props:
+    elmo: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    cota: [acerto_critico, dano_critico, ataque, back_attack]
+    calca: [acerto_critico, dano_critico, ataque, ataque_especial]
+    luva: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    bota: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    capa: [acerto_critico, dano_critico, ataque, ataque_especial]
+    arma: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    diadema: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    mascara: [acerto_critico, dano_critico, ataque, back_attack]
+    asas: [acerto_critico, dano_critico, ataque, ataque_especial]
+    facas: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    escudo: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    anel: [acerto_critico, dano_critico, ataque_especial]
+    brinco: [acerto_critico, dano_critico, ataque, ataque_especial]
+    piercing: [acerto_critico, dano_critico, ataque, ataque_especial]
+- name: UNO
+  power_k: 1200
+  dungeons_done: [calnat, ilusoes, void_123, void_4]
+  tier: caos
+  infinito_3: true
+  cristais_missoes: true
+  titles: [renak, vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, diadema, mascara, asas, facas, escudo, anel, brinco, piercing]
+  props:
+    elmo: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    cota: [acerto_critico, dano_critico, ataque, ataque_especial]
+    calca: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    luva: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    bota: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    capa: [acerto_critico, dano_critico, ataque, ataque_especial]
+    arma: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    diadema: []
+    mascara: []
+    asas: []
+    facas: []
+    escudo: []
+    anel: [acerto_critico, dano_critico, ataque, ataque_especial]
+    brinco: [acerto_critico, dano_critico, ataque, ataque_especial]
+    piercing: [acerto_critico, dano_critico, ataque, ataque_especial]
+- name: IRIS
+  power_k: 500
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, anel, brinco, piercing]
+  props:
+    elmo: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    cota: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    calca: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    luva: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    bota: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    capa: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    arma: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    diadema: []
+    mascara: []
+    asas: []
+    facas: []
+    escudo: []
+    anel: [acerto_critico, dano_critico, ataque, ataque_especial]
+    brinco: []
+    piercing: []
+- name: KALLIA
+  power_k: 150
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, anel, brinco, piercing]
+  props:
+    elmo: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    cota: [acerto_critico, dano_critico, ataque]
+    calca: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    luva: [acerto_critico, dano_critico, ataque_especial, back_attack]
+    bota: [acerto_critico, dano_critico, ataque]
+    capa: [acerto_critico, dano_critico, ataque_especial, back_attack]
+    arma: [acerto_critico, dano_critico, ataque, back_attack]
+    diadema: []
+    mascara: []
+    asas: []
+    facas: []
+    escudo: []
+    anel: [acerto_critico, dano_critico, ataque_especial]
+    brinco: []
+    piercing: []
+- name: MARI
+  power_k: 1250
+  dungeons_done: [calnat, void_123]
+  tier: caos
+  infinito_3: true
+  cristais_missoes: true
+  titles: [renak, vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, anel, brinco, piercing]
+  props:
+    elmo: [dano_critico, ataque, ataque_especial, back_attack]
+    cota: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    calca: [acerto_critico, dano_critico, ataque, ataque_especial]
+    luva: [acerto_critico, ataque, ataque_especial, back_attack]
+    bota: [acerto_critico, dano_critico]
+    capa: [acerto_critico, dano_critico]
+    arma: [acerto_critico, dano_critico, ataque_especial, back_attack]
+    diadema: []
+    mascara: []
+    asas: []
+    facas: []
+    escudo: []
+    anel: [acerto_critico, dano_critico, ataque_especial]
+    brinco: []
+    piercing: []
+- name: VEIGAS
+  power_k: 150
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, anel, brinco, piercing]
+  props:
+    elmo: [acerto_critico, ataque, ataque_especial, back_attack]
+    cota: [acerto_critico, ataque, ataque_especial, back_attack]
+    calca: [acerto_critico, dano_critico, ataque]
+    luva: [acerto_critico, ataque, ataque_especial, back_attack]
+    bota: [acerto_critico, dano_critico, ataque, ataque_especial, back_attack]
+    capa: [acerto_critico, dano_critico, ataque, ataque_especial]
+    arma: [acerto_critico, dano_critico, back_attack]
+    diadema: []
+    mascara: []
+    asas: []
+    facas: []
+    escudo: []
+    anel: []
+    brinco: [acerto_critico, dano_critico, ataque]
+    piercing: [acerto_critico, dano_critico, ataque]
+- name: AI
+  power_k: 700
+  dungeons_done: [calnat]
+  tier: caos
+  infinito_3: true
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, anel, brinco, piercing]
+- name: DECANE
+  power_k: 300
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, anel, brinco, piercing]
+- name: ELESIS
+  power_k: 250
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, anel, brinco, piercing]
+- name: LIRE
+  power_k: 150
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, anel, brinco, piercing]
+- name: ARME
+  power_k: 550
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, anel, brinco, piercing]
+- name: SIEGHART
+  power_k: 150
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [anel, brinco, piercing]
+- name: JIN
+  power_k: 250
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, anel, brinco, piercing]
+- name: LASS
+  power_k: 150
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [anel, brinco, piercing]
+- name: DIO
+  power_k: 1000
+  dungeons_done: [calnat, ilusoes, void_123, void_4]
+  tier: caos
+  infinito_3: true
+  cristais_missoes: true
+  titles: [renak, vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, diadema, mascara, asas, facas, escudo, anel, brinco, piercing]
+- name: ZERO
+  power_k: 200
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, anel, brinco, piercing]
+- name: LUPUS
+  power_k: 200
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, anel, brinco, piercing]
+- name: HOLY
+  power_k: 1150
+  dungeons_done: [calnat]
+  tier: falta
+  infinito_3: true
+  cristais_missoes: true
+  titles: [renak, vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, anel, brinco, piercing]
+- name: REY
+  power_k: 300
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, brinco, piercing]
+- name: AMY
+  power_k: 600
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, brinco, piercing]
+- name: RONAN
+  power_k: 150
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [arma, brinco, piercing]
+- name: RYAN
+  power_k: 150
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [brinco, piercing]
+- name: AZIN
+  power_k: 150
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [brinco, piercing]
+- name: LIN
+  power_k: 150
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [brinco, piercing]
+- name: EDEL
+  power_k: 450
+  dungeons_done: []
+  tier: falta
+  infinito_3: false
+  cristais_missoes: true
+  titles: [vazio_1]
+  owned: [elmo, cota, calca, luva, bota, capa, arma, brinco, piercing]
