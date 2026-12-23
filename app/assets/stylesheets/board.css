@@ -12,6 +12,38 @@
   line-height: var(--control-height);
 }
 
+.search {
+  flex: 0 1 260px;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* Anything smaller makes phones zoom in on focus. */
+}
+
+.only-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--control-height);
+  cursor: pointer;
+}
+
+.only-left input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--done);
+}
+
+.no-match {
+  color: var(--muted);
+}
+
 #summary {
   display: flex;
   flex-wrap: wrap;
@@ -40,6 +72,11 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
+}
+
+/* The card's own display would otherwise win over the hidden attribute. */
+.card[hidden] {
+  display: none;
 }
 
 .card-header {

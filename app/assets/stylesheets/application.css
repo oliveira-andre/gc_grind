@@ -113,6 +113,20 @@ button:disabled {
   border-color: var(--text);
 }
 
+/* Stays on screen wherever the page is scrolled to, without moving anything on it. */
+#save-error {
+  position: fixed;
+  z-index: 1;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  padding: 10px 14px;
+  border: 2px solid var(--danger);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 600;
+}
+
 #flash {
   margin: 12px 16px 0;
   padding: 8px 12px;

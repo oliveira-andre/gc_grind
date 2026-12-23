@@ -23,7 +23,11 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <%# Turbo dispatches these on the element that sent the request, or on the document, so listen there. %>
+  <body data-controller="save-status"
+        data-action="turbo:fetch-request-error@document->save-status#show turbo:submit-end@document->save-status#hide">
+    <p id="save-error" role="alert" data-save-status-target="banner" hidden>Could not save. The app is not responding, so your last change was not kept.</p>
+
     <% if notice %>
       <p id="flash" role="status"><%= notice %></p>
     <% end %>

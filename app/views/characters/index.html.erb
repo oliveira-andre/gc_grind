@@ -1,11 +1,22 @@
-<header class="top-bar">
-  <h1>GC Grind</h1>
-</header>
+<div data-controller="board">
+  <header class="top-bar">
+    <h1>GC Grind</h1>
+    <input type="search" class="search" placeholder="Search character" aria-label="Search character" autocomplete="off"
+           data-board-target="search"
+           data-action="input->board#filter change->board#filter search->board#filter keydown.esc->board#clear">
+    <label class="only-left">
+      <input type="checkbox" autocomplete="off" data-board-target="onlyLeft" data-action="change->board#filter">
+      With dungeons left
+    </label>
+  </header>
 
-<%= render "characters/summary", summary: @summary %>
+  <%= render "characters/summary", summary: @summary %>
 
-<div class="board">
-  <% @characters.each do |character| %>
-    <%= render "characters/card", character: character %>
-  <% end %>
+  <p class="no-match" role="status" data-board-target="empty" hidden>No characters match</p>
+
+  <div class="board">
+    <% @characters.each do |character| %>
+      <%= render "characters/card", character: character %>
+    <% end %>
+  </div>
 </div>
