@@ -398,6 +398,47 @@ stack creates only the development one.
 - Keyboard niceties in the search box (Esc to clear, Enter to open a single
   match).
 
+## Decided during the build
+
+Builder's calls made while building and reviewing. Each is cheap to change.
+
+- **A tick says what the player wants**, done or not done, not "flip it".
+  A click from an out-of-date view (a second tab, say) then does what the
+  screen showed instead of the opposite.
+- **A tick never hides a card.** With "With dungeons left" on, a card whose
+  last dungeon was just ticked stays where it is, reading 0 left, until the
+  filter or the search changes or the page reloads. A card vanishing under
+  the pointer invites a click on the wrong character.
+- **Going Back reloads the page.** The browser's Back button always shows
+  what is stored. The search text and the filter start empty again, as they
+  do after the `Board` link.
+- **Previous and next do not wrap** at the ends of the roster.
+- **Numbers.** Power goes up to 99999 and Frag Infinito up to 999999. A bad
+  number is refused in the browser, with its message beside the field in
+  space that is always reserved, so nothing on the page moves; the server
+  refuses it too. A number whose save got no answer goes back to the stored
+  value. A bad number followed at once by leaving the page is dropped
+  without a message.
+- **The "Could not save" banner** appears only when a save got no answer,
+  not when a page failed to load. A reply that says the server broke shows
+  the error page instead, so nothing reads as saved.
+- **Reset daily and Reset weekly** carry a small mark (one bar, seven bars)
+  so they are not twins. Reset all stays red, last and apart. A reset whose
+  group has no dungeons changes nothing.
+- **Seed file.** An unknown key or a position already taken stops the seed
+  run with a message that names the character. New characters go at the end
+  of the file. Renaming an entry is refused rather than read as a new
+  character.
+- **Adding a gear piece** to the lists needs one command so existing
+  characters get a row for it. The README has it.
+- **Tests** refuse to run in any environment but test, and against any
+  database whose name does not start with `gc_grind_test`.
+
+Waiting for the player, found while checking the template, not part of this
+design: the project's Ruby version (3.4.7) is flagged by Brakeman and wants
+3.4.13 or later, so `bin/ci` ends red at that step; and the unused template
+gem `image_processing` is flagged by a current gem advisory database.
+
 ## Readings the player still has to confirm
 
 The builder made these from the sheet alone. Each is cheap to change.
