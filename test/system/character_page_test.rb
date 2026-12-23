@@ -1,0 +1,80 @@
+require "application_system_test_case"
+
+class CharacterPageSystemTest < ApplicationSystemTestCase
+  setup do
+    @ereb = create_character(name: "EREB", position: 1, power_k: 750)
+    @uno = create_character(name: "UNO", position: 2)
+  end
+
+  def details = "##{dom_id(@ereb, :details)}"
+
+  test "opening a character from the board and walking to the next one" do
+    visit root_path
+    click_link "EREB"
+    assert_selector "h1", text: "EREB"
+    click_link "UNO"
+    assert_selector "h1", text: "UNO"
+    click_link "Board"
+    assert_selector "[data-board-target=card]", count: 2
+  end
+
+  test "power saves when the field is left, and the board shows it" do
+    visit character_path(@ereb)
+    wait_for_rerender(details) do
+      fill_in "Power", with: "800"
+      find("h1").click
+    end
+    assert_equal 800, @ereb.reload.power_k
+    click_link "Board"
+    assert_selector "##{dom_id(@ereb, :card)}", text: "800K"
+  end
+
+  test "a bad power is refused with a message and the old value comes back" do
+    visit character_path(@ereb)
+    fill_in "Power", with: "-5"
+    find("h1").click
+    assert_selector "#{details} [role=alert]", text: "Power"
+    assert_field "Power", with: "750"
+    assert_equal 750, @ereb.reload.power_k
+  end
+
+  test "ticks on the page save at once" do
+    visit character_path(@ereb)
+    click_button "Renak"
+    assert_selector "button[aria-pressed=true]", text: "Renak"
+    click_button "Lendário"
+    assert_selector "button[aria-pressed=true]", text: "Lendário"
+    click_button "TOD"
+    assert_selector "##{dom_id(@ereb, :dungeons)} button[aria-pressed=true]", text: "TOD"
+    @ereb.reload
+    assert_equal [ %w[ renak ], "lendario", %w[ tod ] ], [ @ereb.titles, @ereb.tier, @ereb.dungeons_done ]
+  end
+
+  test "enter saves too" do
+    visit character_path(@ereb)
+    wait_for_rerender(details) { fill_in "Frag Infinito", with: "7\n" }
+    assert_equal 7, @ereb.reload.frag_infinito
+  end
+
+  test "text a number field cannot read is refused instead of clearing the number" do
+    @ereb.update!(frag_infinito: 7)
+    visit character_path(@ereb)
+    find_field("Frag Infinito").send_keys("e")
+    find("h1").click
+    assert_selector "#{details} [role=alert]", text: "Frag Infinito"
+    assert_field "Frag Infinito", with: "7"
+    assert_equal 7, @ereb.reload.frag_infinito
+  end
+
+  test "leaving a changed number by clicking a tick saves both" do
+    visit character_path(@ereb)
+    fill_in "Power", with: "800"
+    button = find_button("Renak")
+    page.driver.browser.action.move_to(button.native).click_and_hold.perform
+    assert_selector "#{details} input[value='800']"
+    page.driver.browser.action.release.perform
+    assert_selector "button[aria-pressed=true]", text: "Renak"
+    @ereb.reload
+    assert_equal [ 800, %w[ renak ] ], [ @ereb.power_k, @ereb.titles ]
+  end
+end

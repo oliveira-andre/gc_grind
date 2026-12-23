@@ -4,3 +4,7 @@
 <%= turbo_stream.replace "summary" do %>
   <%= render "characters/summary", summary: @summary %>
 <% end %>
+<%# The character's page. Morphing keeps the buttons in place, so focus and a click under way survive. %>
+<%= turbo_stream.replace dom_id(@character, :dungeons), method: :morph do %>
+  <%= render "characters/dungeons", character: @character, id: dom_id(@character, :dungeons) %>
+<% end %>

@@ -1,0 +1,54 @@
+<%# locals: (character:, errors: []) -%>
+<%= tag.section id: dom_id(character, :details), class: "panel details" do %>
+  <h2>Progress</h2>
+
+  <% if errors.any? %>
+    <p class="refused" role="alert">Not saved: <%= errors.to_sentence %>.</p>
+  <% end %>
+
+  <% { power_k: "K", frag_infinito: nil }.each do |attribute, unit| %>
+    <%= form_with model: character, class: "field", html: { novalidate: true },
+                  data: { controller: "autosave", action: "formdata->autosave#flagUnreadable" } do |form| %>
+      <%= form.label attribute, class: "field-label" %>
+      <div class="number">
+        <%= form.number_field attribute, min: 0, step: 1, inputmode: "numeric", autocomplete: "off",
+                              data: { action: "change->autosave#submit" } %>
+        <% if unit %><span><%= unit %></span><% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <div class="field" role="group" aria-labelledby="tier-label">
+    <span id="tier-label" class="field-label"><%= Character.human_attribute_name(:tier) %></span>
+    <div class="options">
+      <% Catalog::TIERS.each do |tier| %>
+        <%= button_to tier.label, character_path(character), method: :patch, params: { character: { tier: tier.key } },
+                      class: "chip option option-#{tier.key}", aria: { pressed: character.tier == tier.key } %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="field-label">Infinito</span>
+    <%= button_to "3+", character_path(character), method: :patch,
+                  params: { character: { infinito_3: !character.infinito_3 } },
+                  class: "chip", aria: { label: "Infinito 3+", pressed: character.infinito_3 } %>
+  </div>
+
+  <div class="field">
+    <span class="field-label">Cristais</span>
+    <%= button_to "Missões", character_path(character), method: :patch,
+                  params: { character: { cristais_missoes: !character.cristais_missoes } },
+                  class: "chip", aria: { pressed: character.cristais_missoes } %>
+  </div>
+
+  <div class="field" role="group" aria-labelledby="titles-label">
+    <span id="titles-label" class="field-label">Títulos</span>
+    <div class="chips">
+      <% Catalog::TITLES.each do |title| %>
+        <%= button_to title.label, toggle_title_character_path(character, key: title.key),
+                      class: "chip", aria: { pressed: character.title?(title.key) } %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

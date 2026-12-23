@@ -1,0 +1,25 @@
+<% content_for :title, "#{@character.name} · GC Grind" %>
+<% previous_character = @character.previous_character %>
+<% next_character = @character.next_character %>
+
+<header class="character-header">
+  <h1><%= @character.name %></h1>
+  <% if previous_character %>
+    <%= link_to previous_character.name, character_path(previous_character), class: "neighbour previous", rel: "prev" %>
+  <% end %>
+  <% if next_character %>
+    <%= link_to next_character.name, character_path(next_character), class: "neighbour next", rel: "next" %>
+  <% end %>
+  <%= link_to "Board", root_path, class: "board-link" %>
+</header>
+
+<div class="character-page">
+  <section class="panel">
+    <h2>Dungeons</h2>
+    <%= render "characters/dungeons", character: @character, id: dom_id(@character, :dungeons) %>
+  </section>
+
+  <%= render "characters/details", character: @character %>
+
+  <%# The gear region goes here. %>
+</div>

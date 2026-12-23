@@ -119,6 +119,19 @@ button.danger:hover {
   line-height: 1.2;
 }
 
+/* The padding makes the name easier to hit; the margin keeps it from taking up room. */
+.card-header a {
+  display: inline-block;
+  margin: -10px 0;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-header a:hover {
+  text-decoration: underline;
+}
+
 .card-power {
   font-size: 16px;
   font-weight: 600;

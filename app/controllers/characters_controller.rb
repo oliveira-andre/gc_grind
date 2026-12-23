@@ -4,6 +4,22 @@ class CharactersController < ApplicationController
     @summary = AccountSummary.new(@characters)
   end
 
+  def show
+    @character = Character.find(params[:id])
+  end
+
+  def update
+    @character = Character.find(params[:id])
+
+    if @character.update(character_params)
+      render_details
+    else
+      errors = @character.errors.full_messages
+      @character.restore_attributes # The page shows what is stored, not the refused input.
+      render_details errors:, status: :unprocessable_content
+    end
+  end
+
   def toggle_dungeon
     return head :not_found unless Catalog.dungeon(params[:key])
 
@@ -16,7 +32,26 @@ class CharactersController < ApplicationController
     end
   end
 
+  def toggle_title
+    return head :not_found unless Catalog.title_keys.include?(params[:key])
+
+    @character = Character.find(params[:id])
+    @character.toggle_title!(params[:key])
+    render_details
+  end
+
   private
+    def character_params
+      params.expect(character: %i[ power_k frag_infinito tier infinito_3 cristais_missoes ])
+    end
+
+    def render_details(errors: [], status: :ok)
+      respond_to do |format|
+        format.turbo_stream { render :details, locals: { errors: }, status: }
+        format.html { redirect_to character_path(@character), status: :see_other }
+      end
+    end
+
     def all_characters
       Character.ordered.includes(:pieces)
     end

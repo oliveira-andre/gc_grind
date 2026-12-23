@@ -3,7 +3,7 @@
 <%= tag.article id: dom_id(character, :card), class: "card",
                 data: { board_target: "card", name: character.name.downcase, left: character.dungeons_left } do %>
   <header class="card-header">
-    <h2><%= character.name %></h2>
+    <h2><%= link_to character.name, character_path(character) %></h2>
     <p class="card-power"><%= character.power_label %></p>
   </header>
 

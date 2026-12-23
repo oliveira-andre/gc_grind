@@ -1,0 +1,6 @@
+<%# locals: (errors: []) -%>
+<%# Leaving a number field by clicking a button saves the number while the mouse is still down. Morphing keeps that
+    button in place, so the click is not lost. %>
+<%= turbo_stream.replace dom_id(@character, :details), method: :morph do %>
+  <%= render "characters/details", character: @character, errors: errors %>
+<% end %>

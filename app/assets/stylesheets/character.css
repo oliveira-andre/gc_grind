@@ -1,0 +1,223 @@
+/* One character's page: header with the neighbours, then a panel per section. */
+
+.character-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  grid-template-areas: "previous name next board";
+  align-items: center;
+  gap: 8px 16px;
+  max-width: 1100px;
+  margin: 0 auto 14px;
+}
+
+.character-header h1 {
+  grid-area: name;
+  overflow-wrap: anywhere;
+  font-size: 26px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.character-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-height);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.character-header a:hover {
+  color: var(--text);
+}
+
+.neighbour {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.previous {
+  grid-area: previous;
+  justify-self: start;
+}
+
+.next {
+  grid-area: next;
+  justify-self: end;
+}
+
+.previous::before,
+.next::after {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.previous::before {
+  content: "‹";
+  content: "‹" / "";
+}
+
+.next::after {
+  content: "›";
+  content: "›" / "";
+}
+
+.character-header .board-link {
+  grid-area: board;
+  padding: 0 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.character-header .board-link:hover {
+  border-color: var(--text);
+}
+
+.character-page {
+  display: grid;
+  gap: 12px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Dungeons beside progress; anything after them takes the full width. */
+@media (min-width: 900px) {
+  .character-page {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .character-page > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
+.panel {
+  min-width: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.panel > h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.details {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.details > h2 {
+  margin-bottom: 2px;
+}
+
+.refused {
+  padding: 8px 12px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+/* The label on the left, what can be changed on the right. */
+.field {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.field-label {
+  color: var(--muted);
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.number input {
+  width: 120px;
+  min-height: var(--control-height);
+  padding: 0 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* Anything smaller makes phones zoom in on focus. */
+  font-weight: 600;
+}
+
+.number input:hover {
+  border-color: var(--text);
+}
+
+/* One of these at a time: round marks, joined into one control. */
+.options {
+  display: flex;
+}
+
+.options .option {
+  border-radius: 0;
+}
+
+.options form + form {
+  margin-left: -1px;
+}
+
+.options form:first-child .option {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.options form:last-child .option {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* Keeps the whole outline of the hovered or focused option above its neighbour's border. */
+.options .option:is(:hover, :focus-visible) {
+  position: relative;
+  z-index: 1;
+}
+
+.option::before {
+  border-radius: 50%;
+}
+
+/* Falta is the current option, but nothing to be proud of. */
+.option-falta[aria-pressed="true"] {
+  border-color: var(--missing);
+  background: var(--missing);
+}
+
+@media (max-width: 600px) {
+  .character-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "name board"
+      "previous next";
+  }
+
+  .character-header h1 {
+    text-align: left;
+  }
+
+  .character-header .board-link {
+    justify-self: end;
+  }
+
+  .field {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+
+  /* A row of buttons needs the whole width, so its label goes above. */
+  .field[role="group"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

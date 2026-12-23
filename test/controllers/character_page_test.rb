@@ -1,0 +1,115 @@
+require "test_helper"
+
+class CharacterPageTest < ActionDispatch::IntegrationTest
+  include ActionView::RecordIdentifier
+
+  setup do
+    @ereb = create_character(name: "EREB", position: 1, power_k: 750, tier: "caos", titles: %w[ vazio_1 ])
+    @uno = create_character(name: "UNO", position: 2)
+    @iris = create_character(name: "IRIS", position: 3)
+  end
+
+  def save(attributes) = patch(character_path(@ereb), params: { character: attributes }, as: :turbo_stream)
+
+  test "the page shows the character, its neighbours and the way back" do
+    get character_path(@uno)
+    assert_response :success
+    assert_select "h1", text: "UNO"
+    assert_select "a[href=?]", character_path(@ereb), text: /EREB/
+    assert_select "a[href=?]", character_path(@iris), text: /IRIS/
+    assert_select "a[href=?]", root_path, text: "Board"
+    assert_select "##{dom_id(@uno, :dungeons)} [data-period=daily] button", 2
+    assert_select "##{dom_id(@uno, :details)}"
+  end
+
+  test "the first character has no previous and the last has no next" do
+    get character_path(@ereb)
+    assert_select "a[href=?]", character_path(@iris), 0
+    get character_path(@iris)
+    assert_select "a[href=?]", character_path(@ereb), 0
+  end
+
+  test "the card's name links to the page" do
+    get root_path
+    assert_select "##{dom_id(@ereb, :card)} h2 a[href=?]", character_path(@ereb), text: "EREB"
+  end
+
+  test "the details show what is stored" do
+    get character_path(@ereb)
+    assert_select "##{dom_id(@ereb, :details)}" do
+      assert_select "input[name='character[power_k]'][value='750']"
+      assert_select "button[aria-pressed=true]", text: "Caos"
+      assert_select "button[aria-pressed=false]", text: "Lendário"
+      assert_select "button[aria-pressed=true]", text: "Vazio 1"
+      assert_select "button[aria-pressed=false]", text: "Renak"
+    end
+  end
+
+  test "saving power" do
+    save(power_k: "800")
+    assert_response :success
+    assert_equal 800, @ereb.reload.power_k
+    assert_select "turbo-stream[action=replace][target=?]", dom_id(@ereb, :details)
+  end
+
+  test "a bad power is refused, says why, and the old value stays" do
+    [ "-5", "12.5", "abc", "", "99999999999" ].each do |bad|
+      save(power_k: bad)
+      assert_response :unprocessable_content, bad.inspect
+      assert_equal 750, @ereb.reload.power_k
+      assert_includes response.body, 'role="alert"'
+      assert_includes response.body, "Power"
+      assert_includes response.body, 'value="750"'
+    end
+  end
+
+  test "frag infinito takes a whole number or nothing" do
+    save(frag_infinito: "7")
+    assert_equal 7, @ereb.reload.frag_infinito
+    save(frag_infinito: "")
+    assert_nil @ereb.reload.frag_infinito
+    save(frag_infinito: "-1")
+    assert_response :unprocessable_content
+    assert_nil @ereb.reload.frag_infinito
+  end
+
+  test "tier, infinito 3+ and missões" do
+    save(tier: "lendario")
+    save(infinito_3: "true")
+    save(cristais_missoes: "true")
+    assert_equal [ "lendario", true, true ],
+      [ @ereb.reload.tier, @ereb.infinito_3, @ereb.cristais_missoes ]
+    save(tier: "mitico")
+    assert_response :unprocessable_content
+    assert_equal "lendario", @ereb.reload.tier
+  end
+
+  test "fields that are not on the page cannot be changed through it" do
+    save(name: "HACK", position: 9, dungeons_done: [ "tod" ], titles: [ "renak" ])
+    @ereb.reload
+    assert_equal [ "EREB", 1, [], %w[ vazio_1 ] ], [ @ereb.name, @ereb.position, @ereb.dungeons_done, @ereb.titles ]
+  end
+
+  test "ticking a title" do
+    post toggle_title_character_path(@ereb, key: "renak"), as: :turbo_stream
+    assert_response :success
+    assert @ereb.reload.title?("renak")
+    assert_select "turbo-stream[action=replace][target=?]", dom_id(@ereb, :details)
+  end
+
+  test "a title that is not in the lists is refused" do
+    post toggle_title_character_path(@ereb, key: "campeao"), as: :turbo_stream
+    assert_response :not_found
+    assert_equal %w[ vazio_1 ], @ereb.reload.titles
+  end
+
+  test "a dungeon tick also re-renders the page's dungeons" do
+    post toggle_dungeon_character_path(@ereb, key: "tod"), as: :turbo_stream
+    assert_select "turbo-stream[action=replace][target=?]", dom_id(@ereb, :dungeons)
+  end
+
+  test "a character that does not exist is a 404" do
+    get character_path(id: 0)
+    assert_response :not_found
+  end
+end

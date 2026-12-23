@@ -11,9 +11,10 @@ Rails.application.routes.draw do
 
   root "characters#index"
 
-  resources :characters, only: [] do
+  resources :characters, only: %i[ show update ] do
     member do
       post "dungeons/:key/toggle", action: :toggle_dungeon, as: :toggle_dungeon
+      post "titles/:key/toggle", action: :toggle_title, as: :toggle_title
     end
   end
   resources :resets, only: :create
