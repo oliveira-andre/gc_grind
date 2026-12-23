@@ -26,7 +26,8 @@ services:
     volumes:
       - ../:/rails
     ports:
-      - 3000:3000
+      # Loopback only, unlike devcine, on purpose: the app has no login and is for local use only.
+      - "127.0.0.1:3000:3000"
     environment:
       DATABASE_URL: postgres://postgres:postgres@db
       SELENIUM_REMOTE_HOST: selenium
@@ -44,7 +45,9 @@ services:
   selenium:
     image: selenium/standalone-chromium:latest
     ports:
-      - "4444:4444"
+      # Loopback only, unlike devcine, on purpose: there is no login, and whoever reaches this port can
+      # drive a browser inside the compose network. web itself uses selenium:4444, not this mapping.
+      - "127.0.0.1:4444:4444"
     shm_size: 2g
     environment:
       - SE_NODE_SESSION_TIMEOUT=300

@@ -34,6 +34,10 @@ rm -f tmp/pids/server.pid
 The `rm` is for the Mac: the repository is shared with the container, and a pid file it leaves
 behind can make `bin/dev` refuse to start with "A server is already running".
 
+The app and the Selenium port are reachable from this machine only; for LAN access to the app,
+remove `127.0.0.1:` from the `web` port in `.devcontainers/docker-compose.yml`, knowing that there
+is no login, so anyone on the network could then change or reset your progress.
+
 After changing the `Gemfile`, rebuild with `docker compose -f .devcontainers/docker-compose.yml build`.
 
 Dev container tools need to be pointed at `.devcontainers/devcontainer.json`. VS Code only
