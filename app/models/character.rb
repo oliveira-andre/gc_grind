@@ -35,6 +35,40 @@ class Character < ApplicationRecord
     toggle_in_list!(:titles, key)
   end
 
+  def dungeons_left(period = nil)
+    (Catalog.dungeon_keys(period) - dungeons_done).size
+  end
+
+  # Every gear count goes through here: a stored piece whose kind left the lists has no label or props.
+  def ordered_pieces
+    by_kind = pieces.index_by(&:kind)
+    Catalog.piece_keys.filter_map { |kind| by_kind[kind] }
+  end
+
+  def gear_count
+    ordered_pieces.count(&:owned?)
+  end
+
+  def gear_total
+    Catalog::PIECES.size
+  end
+
+  def missing_pieces
+    ordered_pieces.reject(&:owned?)
+  end
+
+  def props_count
+    ordered_pieces.sum(&:props_count)
+  end
+
+  def props_total
+    Catalog.props_per_character
+  end
+
+  def complete_pieces_count
+    ordered_pieces.count(&:complete?)
+  end
+
   def power_label
     "#{power_k}K"
   end
