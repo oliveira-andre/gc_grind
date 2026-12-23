@@ -1,4 +1,5 @@
 <%# locals: (character:, id: nil) -%>
+<%# Every tick asks for the opposite of what it shows, so a click on a stale view never undoes a saved tick. %>
 <% headings = { daily: "Today", weekly: "This week" } %>
 <%= tag.div id: id, class: "dungeons" do %>
   <% Catalog::PERIODS.each do |period| %>
@@ -6,8 +7,9 @@
       <h3><%= headings.fetch(period) %> · <span><%= character.dungeons_left(period) %> left</span></h3>
       <div class="chips">
         <% Catalog.dungeons(period).each do |dungeon| %>
+          <% done = character.dungeon_done?(dungeon.key) %>
           <%= button_to dungeon.label, toggle_dungeon_character_path(character, key: dungeon.key),
-                        class: "chip", aria: { pressed: character.dungeon_done?(dungeon.key) } %>
+                        params: { on: !done }, class: "chip", aria: { pressed: done } %>
         <% end %>
       </div>
     </section>

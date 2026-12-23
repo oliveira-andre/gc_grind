@@ -41,6 +41,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.driver.send(:execute_cdp, command, params)
   end
 
+  # Runs the block while no request to a character or a piece gets an answer, as if the app were not running.
+  def without_answers
+    execute_cdp("Network.enable")
+    execute_cdp("Network.setBlockedURLs", urls: %w[ */characters/* */pieces/* ])
+    yield
+  ensure
+    execute_cdp("Network.setBlockedURLs", urls: [])
+  end
+
   # Runs the block, then waits until the element matching css has been replaced by a Turbo Stream.
   def wait_for_rerender(css)
     page.execute_script("document.querySelector(arguments[0]).dataset.stale = '1'", css)

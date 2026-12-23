@@ -97,6 +97,44 @@ class CharacterPageTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=?]", dom_id(@ereb, :details)
   end
 
+  test "a title tick that says what it wants is set, not flipped" do
+    2.times { post toggle_title_character_path(@ereb, key: "renak"), params: { on: "true" }, as: :turbo_stream }
+    assert_response :success
+    assert @ereb.reload.title?("renak")
+    2.times { post toggle_title_character_path(@ereb, key: "renak"), params: { on: "false" }, as: :turbo_stream }
+    assert_not @ereb.reload.title?("renak")
+  end
+
+  test "each title button asks for the opposite of what it shows" do
+    get character_path(@ereb)
+    assert_select "form[action$='/renak/toggle'] input[name=on][value=true]"
+    assert_select "form[action$='/vazio_1/toggle'] input[name=on][value=false]"
+  end
+
+  test "stored keys that left the lists break neither the pages nor the ticks" do
+    @ereb.update_columns(dungeons_done: %w[ calnat old_raid ], titles: %w[ vazio_1 campeao ], tier: "mitico")
+    elmo, cota = @ereb.pieces.where(kind: %w[ elmo cota ]).order(:id)
+    elmo.update_columns(kind: "cinto", owned: true, props: %w[ ataque ])
+    cota.update_columns(props: %w[ ataque lifesteal ])
+
+    [ root_path, character_path(@ereb) ].each do |path|
+      get path
+      assert_response :success, path
+    end
+    [ toggle_dungeon_character_path(@ereb, key: "tod"), toggle_title_character_path(@ereb, key: "renak"),
+      toggle_owned_piece_path(cota), toggle_prop_piece_path(cota, key: "dano_critico") ].each do |path|
+      post path, params: { on: "true" }, as: :turbo_stream
+      assert_response :success, path
+    end
+    save(power_k: "800")
+    assert_response :success
+
+    @ereb.reload
+    assert_equal [ %w[ calnat old_raid tod ], %w[ vazio_1 campeao renak ], "mitico", 800 ],
+      [ @ereb.dungeons_done, @ereb.titles, @ereb.tier, @ereb.power_k ]
+    assert_equal [ true, %w[ ataque lifesteal dano_critico ] ], [ cota.reload.owned, cota.props ]
+  end
+
   test "a title that is not in the lists is refused" do
     post toggle_title_character_path(@ereb, key: "campeao"), as: :turbo_stream
     assert_response :not_found

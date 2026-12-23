@@ -43,6 +43,30 @@ class PieceTest < ActiveSupport::TestCase
     assert_equal %w[ ataque dano_critico ], @elmo.reload.props.sort
   end
 
+  test "toggle_owned! and toggle_prop! set the wanted state instead of flipping when given one" do
+    2.times { assert_equal true, @elmo.toggle_owned!(on: true) }
+    2.times { assert_equal true, @elmo.toggle_prop!("ataque", on: true) }
+    assert_equal [ true, %w[ ataque ] ], [ @elmo.reload.owned, @elmo.props ]
+    2.times { assert_equal false, @elmo.toggle_owned!(on: false) }
+    2.times { assert_equal false, @elmo.toggle_prop!("ataque", on: false) }
+    assert_equal [ false, [] ], [ @elmo.reload.owned, @elmo.props ]
+  end
+
+  test "a wanted state is set whatever a stale copy believed, and other ticks survive" do
+    stale = Piece.find(@elmo.id)
+    @elmo.toggle_owned!(on: true)
+    @elmo.toggle_prop!("ataque", on: true)
+    stale.toggle_owned!(on: true)
+    stale.toggle_prop!("ataque", on: true)
+    stale.toggle_prop!("dano_critico", on: true)
+    assert_equal [ true, %w[ ataque dano_critico ] ], [ @elmo.reload.owned, @elmo.props.sort ]
+  end
+
+  test "a wanted state for a prop the piece cannot have is refused" do
+    [ true, false ].each { |on| assert_raises(ArgumentError) { @anel.toggle_prop!("back_attack", on:) } }
+    assert_equal [], @anel.reload.props
+  end
+
   test "props_count ignores props that do not apply or are not in the lists" do
     @anel.update_columns(props: %w[ ataque back_attack lifesteal ])
     assert_equal 1, @anel.props_count

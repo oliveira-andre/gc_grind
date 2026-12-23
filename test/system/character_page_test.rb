@@ -18,6 +18,33 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     assert_selector "[data-board-target=card]", count: 2
   end
 
+  test "going back to the board shows what was ticked on the character's page" do
+    visit root_path
+    click_link "EREB"
+    click_button "TOD"
+    assert_selector "##{dom_id(@ereb, :dungeons)} button[aria-pressed=true]", text: "TOD"
+    click_button "Elmo: Have"
+    assert_ticked "Elmo: Have"
+    page.go_back
+    assert_selector "#summary [data-stat=daily]", text: "3/4"
+    within("##{dom_id(@ereb, :card)}") do
+      assert_selector "button[aria-pressed=true]", text: "TOD"
+      assert_text "1/15"
+    end
+  end
+
+  test "going back to a character's page shows what was ticked on the board" do
+    visit character_path(@ereb)
+    click_link "Board"
+    within("##{dom_id(@ereb, :card)}") do
+      click_button "TOD"
+      assert_selector "button[aria-pressed=true]", text: "TOD"
+    end
+    page.go_back
+    assert_selector "h1", text: "EREB"
+    assert_selector "##{dom_id(@ereb, :dungeons)} button[aria-pressed=true]", text: "TOD"
+  end
+
   test "power saves when the field is left, and the board shows it" do
     visit character_path(@ereb)
     wait_for_rerender(details) do
@@ -36,6 +63,43 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     assert_selector "#{details} [role=alert]", text: "Power"
     assert_field "Power", with: "750"
     assert_equal 750, @ereb.reload.power_k
+  end
+
+  test "a number that could not be saved gives way to the stored one" do
+    visit character_path(@ereb)
+    without_answers do
+      fill_in "Power", with: "800"
+      find("h1").click
+      assert_selector "#save-error", text: "Could not save"
+      assert_field "Power", with: "750"
+      fill_in "Frag Infinito", with: "7\n"
+      assert_field "Frag Infinito", with: ""
+    end
+
+    click_button "TOD"
+    assert_no_selector "#save-error"
+    assert_field "Power", with: "750"
+    assert_equal [ 750, nil ], [ @ereb.reload.power_k, @ereb.frag_infinito ]
+
+    wait_for_rerender(details) do
+      fill_in "Power", with: "800"
+      find("h1").click
+    end
+    assert_equal 800, @ereb.reload.power_k
+  end
+
+  test "a number being typed when the save of an earlier one fails is left alone" do
+    visit character_path(@ereb)
+    without_answers do
+      fill_in "Power", with: "800"
+      page.execute_script(<<~JS, find_field("Power"))
+        const field = arguments[0]
+        field.form.addEventListener("turbo:fetch-request-error", () => field.value = "8001")
+      JS
+      find_field("Power").send_keys(:enter)
+      assert_selector "#save-error", text: "Could not save"
+      assert_field "Power", with: "8001"
+    end
   end
 
   test "ticks on the page save at once" do

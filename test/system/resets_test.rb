@@ -9,7 +9,9 @@ class ResetsSystemTest < ApplicationSystemTestCase
 
   test "saying no to the question changes nothing" do
     dismiss_confirm { click_button "Reset all" }
+    page.refresh # A reset that went through after all would be stored, and announced here.
     assert_selector "##{dom_id(@ereb, :card)} button[aria-pressed=true]", count: 5
+    assert_no_selector "#flash"
     assert_equal 5, @ereb.reload.dungeons_done.size
   end
 

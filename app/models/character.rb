@@ -10,11 +10,13 @@ class Character < ApplicationRecord
   scope :ordered, -> { order(:position) }
 
   validates :name, presence: true, uniqueness: true
-  validates :position, numericality: { only_integer: true }
+  # Position and tier are checked only when they change, so that a value stored earlier (a shared position, a tier that
+  # left the lists) does not make every other save fail.
+  validates :position, numericality: { only_integer: true }, uniqueness: { if: :position_changed? }
   validates :power_k, numericality: { only_integer: true, in: POWER_K_RANGE, message: POWER_K_MESSAGE }
   validates :frag_infinito, allow_nil: true,
     numericality: { only_integer: true, in: FRAG_INFINITO_RANGE, message: FRAG_INFINITO_MESSAGE }
-  validates :tier, inclusion: { in: Catalog.tier_keys }
+  validates :tier, inclusion: { in: Catalog.tier_keys }, if: -> { new_record? || tier_changed? }
 
   after_create :create_missing_pieces!
 
@@ -30,16 +32,17 @@ class Character < ApplicationRecord
     titles.include?(key)
   end
 
-  def toggle_dungeon!(key)
+  # The two ticks set the state given as on, or flip the stored one without it.
+  def toggle_dungeon!(key, on: nil)
     raise ArgumentError, "unknown dungeon: #{key.inspect}" unless Catalog.dungeon(key)
 
-    toggle_in_list!(:dungeons_done, key)
+    toggle_in_list!(:dungeons_done, key, on:)
   end
 
-  def toggle_title!(key)
+  def toggle_title!(key, on: nil)
     raise ArgumentError, "unknown title: #{key.inspect}" unless Catalog.title_keys.include?(key)
 
-    toggle_in_list!(:titles, key)
+    toggle_in_list!(:titles, key, on:)
   end
 
   def dungeons_left(period = nil)
@@ -87,15 +90,4 @@ class Character < ApplicationRecord
   def next_character
     Character.where("position > ?", position).ordered.first
   end
-
-  private
-    # The lock re-reads the row, so a tick made from a stale copy does not overwrite another one.
-    def toggle_in_list!(attribute, key)
-      with_lock do
-        list = self[attribute]
-        added = !list.include?(key)
-        update!(attribute => added ? list + [ key ] : list - [ key ])
-        added
-      end
-    end
 end

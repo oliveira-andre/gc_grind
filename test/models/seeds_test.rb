@@ -74,4 +74,38 @@ class SeedsTest < ActiveSupport::TestCase
     Rails.application.load_seed
     assert_equal [ 25, 999, 25 ], [ Character.count, find("EREB").power_k, find("EDEL").position ]
   end
+
+  test "a key that is not in the lists stops the seeding, naming the character and the key" do
+    { "piece" => [ "elmoo", { "owned" => %w[ elmoo ] } ],
+      "piece with props" => [ "cotta", { "props" => { "cotta" => %w[ ataque ] } } ],
+      "prop" => [ "atake", { "props" => { "elmo" => %w[ atake ] } } ],
+      "prop that piece cannot have" => [ "back_attack", { "props" => { "anel" => %w[ back_attack ] } } ],
+      "dungeon" => [ "tood", { "dungeons_done" => %w[ tood ] } ],
+      "title" => [ "renac", { "titles" => %w[ renac ] } ],
+      "tier" => [ "caoss", { "tier" => "caoss" } ] }.each do |what, (key, attributes)|
+      error = assert_raises(RuntimeError, what) { seed_from([ { "name" => "NEWBIE", "owned" => [] }.merge(attributes) ]) }
+      assert_includes error.message, "NEWBIE", what
+      assert_includes error.message, key, what
+      assert_not Character.exists?(name: "NEWBIE"), what
+    end
+  end
+
+  test "a character added in the middle of the file is refused instead of sharing a position" do
+    error = assert_raises(ActiveRecord::RecordInvalid) { seed_from([ { "name" => "NEWBIE", "owned" => [] } ]) }
+    assert_includes error.message, "Position"
+    assert_equal 25, Character.count
+  end
+
+  private
+    # Seeds from these entries instead of the real file.
+    def seed_from(entries)
+      Tempfile.create([ "characters", ".yml" ]) do |file|
+        file.write(entries.to_yaml)
+        file.flush
+        ENV["CHARACTERS_FILE"] = file.path
+        Rails.application.load_seed
+      end
+    ensure
+      ENV.delete("CHARACTERS_FILE")
+    end
 end

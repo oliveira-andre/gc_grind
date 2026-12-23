@@ -15,22 +15,18 @@ class Piece < ApplicationRecord
     props.include?(key)
   end
 
-  def toggle_owned!
+  # The two ticks set the state given as on, or flip the stored one without it.
+  def toggle_owned!(on: nil)
     with_lock do
-      update!(owned: !owned)
+      update!(owned: on.nil? ? !owned : on)
       owned
     end
   end
 
-  def toggle_prop!(key)
+  def toggle_prop!(key, on: nil)
     raise ArgumentError, "#{key.inspect} is not a prop of #{kind}" unless Catalog.prop_keys_for(kind).include?(key)
 
-    # The lock re-reads the row, so a tick made from a stale copy does not overwrite another one.
-    with_lock do
-      added = !prop?(key)
-      update!(props: added ? props + [ key ] : props - [ key ])
-      added
-    end
+    toggle_in_list!(:props, key, on:)
   end
 
   def props_count

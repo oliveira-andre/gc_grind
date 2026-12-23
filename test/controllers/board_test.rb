@@ -53,6 +53,27 @@ class BoardTest < ActionDispatch::IntegrationTest
     assert_not @ereb.reload.dungeon_done?("tod")
   end
 
+  test "a tick that says what it wants is set, not flipped" do
+    2.times { post toggle_dungeon_character_path(@ereb, key: "tod"), params: { on: "true" }, as: :turbo_stream }
+    assert_response :success
+    assert @ereb.reload.dungeon_done?("tod")
+    2.times { post toggle_dungeon_character_path(@ereb, key: "tod"), params: { on: "false" }, as: :turbo_stream }
+    assert_not @ereb.reload.dungeon_done?("tod")
+  end
+
+  test "each dungeon button asks for the opposite of what it shows" do
+    get root_path
+    assert_select "##{dom_id(@ereb, :card)}" do
+      assert_select "form[action$='/tod/toggle'] input[name=on][value=true]"
+      assert_select "form[action$='/calnat/toggle'] input[name=on][value=false]"
+    end
+  end
+
+  test "the card is morphed, so a click under way on it is not lost" do
+    post toggle_dungeon_character_path(@ereb, key: "tod"), as: :turbo_stream
+    assert_select "turbo-stream[method=morph][target=?]", dom_id(@ereb, :card)
+  end
+
   test "a dungeon that is not in the lists is refused and stores nothing" do
     post toggle_dungeon_character_path(@ereb, key: "void_9"), as: :turbo_stream
     assert_response :not_found

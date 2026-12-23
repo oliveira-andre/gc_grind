@@ -34,6 +34,30 @@ class PiecesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "1/72"
   end
 
+  test "ticks that say what they want are set, not flipped" do
+    { "true" => [ true, %w[ ataque ] ], "false" => [ false, [] ] }.each do |on, stored|
+      2.times do
+        post toggle_owned_piece_path(@elmo), params: { on: }, as: :turbo_stream
+        assert_response :success
+        post toggle_prop_piece_path(@elmo, key: "ataque"), params: { on: }, as: :turbo_stream
+        assert_response :success
+      end
+      assert_equal stored, [ @elmo.reload.owned, @elmo.props ]
+    end
+  end
+
+  test "each button asks for the opposite of what it shows" do
+    own(@ereb, %w[ elmo ])
+    set_props(@ereb, "elmo", %w[ ataque ])
+    get character_path(@ereb)
+    assert_select "##{dom_id(@elmo)}" do
+      assert_select "form[action$='/owned/toggle'] input[name=on][value=false]"
+      assert_select "form[action$='/ataque/toggle'] input[name=on][value=false]"
+      assert_select "form[action$='/dano_critico/toggle'] input[name=on][value=true]"
+    end
+    assert_select "##{dom_id(@anel)} form[action$='/owned/toggle'] input[name=on][value=true]"
+  end
+
   test "the heading carries the character's totals" do
     own(@ereb, %w[ elmo anel ])
     set_props(@ereb, "anel", %w[ ataque dano_critico acerto_critico ])

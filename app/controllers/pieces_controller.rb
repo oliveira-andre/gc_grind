@@ -2,14 +2,14 @@ class PiecesController < ApplicationController
   before_action :set_piece
 
   def toggle_owned
-    @piece.toggle_owned!
+    @piece.toggle_owned!(on: wanted_state)
     render_gear
   end
 
   def toggle_prop
     return head :not_found unless Catalog.prop_keys_for(@piece.kind).include?(params[:key])
 
-    @piece.toggle_prop!(params[:key])
+    @piece.toggle_prop!(params[:key], on: wanted_state)
     render_gear
   end
 

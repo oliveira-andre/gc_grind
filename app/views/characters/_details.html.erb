@@ -54,8 +54,9 @@
     <span id="titles-label" class="field-label">Títulos</span>
     <div class="chips">
       <% Catalog::TITLES.each do |title| %>
+        <% on = character.title?(title.key) %>
         <%= button_to title.label, toggle_title_character_path(character, key: title.key),
-                      class: "chip", aria: { pressed: character.title?(title.key) } %>
+                      params: { on: !on }, class: "chip", aria: { pressed: on } %>
       <% end %>
     </div>
   </div>

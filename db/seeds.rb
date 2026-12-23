@@ -1,7 +1,26 @@
 # Starting data from the sheet. Safe in every environment and any number of times: it only creates the
-# characters that do not exist yet and never changes one that does.
-YAML.load_file(Rails.root.join("db/seeds/characters.yml")).each.with_index(1) do |entry, position|
-  next if Character.exists?(name: entry.fetch("name"))
+# characters that do not exist yet and never changes one that does. CHARACTERS_FILE names another file to read.
+file = ENV.fetch("CHARACTERS_FILE") { Rails.root.join("db/seeds/characters.yml") }
+
+# Seeding again cannot correct a misspelled key, so it has to be caught before the character is created.
+unknown_keys = lambda do |entry|
+  props = entry.fetch("props", {})
+  known_pieces, unknown_pieces = (entry.fetch("owned") | props.keys).partition { |kind| Catalog.piece(kind) }
+
+  { "piece" => unknown_pieces,
+    "dungeon" => entry.fetch("dungeons_done", []) - Catalog.dungeon_keys,
+    "title" => entry.fetch("titles", []) - Catalog.title_keys,
+    "tier" => [ entry["tier"] ].compact - Catalog.tier_keys }
+    .merge(known_pieces.to_h { |kind| [ "#{kind} prop", props.fetch(kind, []) - Catalog.prop_keys_for(kind) ] })
+    .flat_map { |what, keys| keys.map { |key| "#{what} #{key.inspect}" } }
+end
+
+YAML.load_file(file).each.with_index(1) do |entry, position|
+  name = entry.fetch("name")
+  next if Character.exists?(name:)
+
+  unknown = unknown_keys.call(entry)
+  raise "#{name} was not created. Not in app/models/catalog.rb: #{unknown.join(", ")}" if unknown.any?
 
   owned = entry.fetch("owned")
   props = entry.fetch("props", {})

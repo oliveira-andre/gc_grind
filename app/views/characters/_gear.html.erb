@@ -24,15 +24,16 @@
             <th scope="row"><%= piece.label %></th>
             <td>
               <% name = "#{piece.label}: Have" %>
-              <%= button_to toggle_owned_piece_path(piece), class: "tick", title: name,
+              <%= button_to toggle_owned_piece_path(piece), params: { on: !piece.owned? }, class: "tick", title: name,
                             aria: { label: name, pressed: piece.owned? } do %><% end %>
             </td>
             <% Catalog::PROPS.each do |prop| %>
               <td>
                 <% if piece.applicable_props.include?(prop) %>
                   <% name = "#{piece.label}: #{prop.label}" %>
-                  <%= button_to toggle_prop_piece_path(piece, key: prop.key), class: "tick", title: name,
-                                aria: { label: name, pressed: piece.prop?(prop.key) } do %><% end %>
+                  <% on = piece.prop?(prop.key) %>
+                  <%= button_to toggle_prop_piece_path(piece, key: prop.key), params: { on: !on }, class: "tick",
+                                title: name, aria: { label: name, pressed: on } do %><% end %>
                 <% else %>
                   —
                 <% end %>

@@ -24,7 +24,7 @@ class CharactersController < ApplicationController
     return head :not_found unless Catalog.dungeon(params[:key])
 
     @character = Character.find(params[:id])
-    @character.toggle_dungeon!(params[:key])
+    @character.toggle_dungeon!(params[:key], on: wanted_state)
 
     respond_to do |format|
       format.turbo_stream { @summary = AccountSummary.new(all_characters) }
@@ -36,7 +36,7 @@ class CharactersController < ApplicationController
     return head :not_found unless Catalog.title_keys.include?(params[:key])
 
     @character = Character.find(params[:id])
-    @character.toggle_title!(params[:key])
+    @character.toggle_title!(params[:key], on: wanted_state)
     render_details
   end
 

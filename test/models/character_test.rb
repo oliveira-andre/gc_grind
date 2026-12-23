@@ -44,6 +44,31 @@ class CharacterTest < ActiveSupport::TestCase
     assert_not character.valid?
   end
 
+  test "a stored tier that left the lists does not stand in the way of other saves" do
+    character = create_character
+    character.update_columns(tier: "mitico")
+    character = Character.find(character.id)
+    character.toggle_dungeon!("tod")
+    character.update!(power_k: 800)
+    assert_equal [ %w[ tod ], 800, "mitico" ],
+      [ character.reload.dungeons_done, character.power_k, character.tier ]
+  end
+
+  test "two characters cannot share a position" do
+    create_character(name: "EREB", position: 1)
+    character = Character.new(name: "UNO", position: 1)
+    assert_not character.valid?
+    assert_equal [ "Position has already been taken" ], character.errors.full_messages
+  end
+
+  test "a position already shared does not stand in the way of other saves" do
+    create_character(name: "EREB", position: 1)
+    uno = create_character(name: "UNO", position: 2)
+    uno.update_columns(position: 1)
+    Character.find(uno.id).toggle_dungeon!("tod")
+    assert uno.reload.dungeon_done?("tod")
+  end
+
   test "toggle_dungeon! flips a dungeon and says whether it is now done" do
     character = create_character
     assert_equal true, character.toggle_dungeon!("tod")
@@ -76,6 +101,35 @@ class CharacterTest < ActiveSupport::TestCase
     character.toggle_title!("vazio_1")
     stale.toggle_title!("harkyon")
     assert_equal %w[ harkyon renak vazio_1 ], character.reload.titles.sort
+  end
+
+  test "toggle_dungeon! and toggle_title! set the wanted state instead of flipping when given one" do
+    character = create_character
+    2.times { assert_equal true, character.toggle_dungeon!("tod", on: true) }
+    2.times { assert_equal true, character.toggle_title!("renak", on: true) }
+    assert_equal [ %w[ tod ], %w[ renak ] ], [ character.reload.dungeons_done, character.titles ]
+    2.times { assert_equal false, character.toggle_dungeon!("tod", on: false) }
+    2.times { assert_equal false, character.toggle_title!("renak", on: false) }
+    assert_equal [ [], [] ], [ character.reload.dungeons_done, character.titles ]
+  end
+
+  test "a wanted state is set whatever a stale copy believed, and other ticks survive" do
+    character = create_character(dungeons_done: %w[ calnat ])
+    stale = Character.find(character.id)
+    character.toggle_dungeon!("tod", on: true)
+    character.toggle_dungeon!("calnat", on: false)
+    stale.toggle_dungeon!("tod", on: true)
+    stale.toggle_dungeon!("calnat", on: false)
+    assert_equal %w[ tod ], character.reload.dungeons_done
+  end
+
+  test "a wanted state for an unknown dungeon or title is refused" do
+    character = create_character
+    [ true, false ].each do |on|
+      assert_raises(ArgumentError) { character.toggle_dungeon!("void_9", on:) }
+      assert_raises(ArgumentError) { character.toggle_title!("campeao", on:) }
+    end
+    assert_equal [ [], [] ], [ character.reload.dungeons_done, character.titles ]
   end
 
   test "power_label" do
