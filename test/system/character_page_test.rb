@@ -107,7 +107,65 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     assert_bad_power_refused_and_renak_saved
   end
 
+  test "gear and prop ticks save at once and reach the board" do
+    visit character_path(@ereb)
+    click_button "Elmo: Have"
+    assert_selector "button[title='Elmo: Have'][aria-pressed=true]"
+    click_button "Elmo: Ataque"
+    assert_selector "button[title='Elmo: Ataque'][aria-pressed=true]"
+    assert_selector "##{dom_id(@ereb, :gear)}", text: "1/72"
+    click_link "Board"
+    assert_selector "##{dom_id(@ereb, :card)}", text: "1/15"
+    assert_selector "##{dom_id(@ereb, :card)}", text: "1/72"
+  end
+
+  test "two props clicked one right after the other are both saved" do
+    visit character_path(@ereb)
+    click_button "Elmo: Ataque"
+    click_button "Elmo: Dano Crítico"
+    assert_ticked "Elmo: Ataque", "Elmo: Dano Crítico"
+    assert_equal %w[ ataque dano_critico ], piece("elmo").props.sort
+  end
+
+  test "a piece and a prop on another row clicked one right after the other are both saved" do
+    visit character_path(@ereb)
+    click_button "Elmo: Have"
+    click_button "Anel: Ataque"
+    assert_ticked "Elmo: Have", "Anel: Ataque"
+    assert_equal [ true, %w[ ataque ] ], [ piece("elmo").owned, piece("anel").props ]
+  end
+
+  test "a cell pressed before the reply to another tick and released after it is saved" do
+    visit character_path(@ereb)
+    page.driver.browser.action.move_to(find_button("Cota: Ataque").native).click_and_hold.perform
+    find_button("Elmo: Ataque").execute_script("this.click()") # The mouse is busy holding the other cell.
+    assert_ticked "Elmo: Ataque"
+    page.driver.browser.action.release.perform
+    assert_ticked "Elmo: Ataque", "Cota: Ataque"
+    assert_equal [ %w[ ataque ], %w[ ataque ] ], [ piece("elmo").props, piece("cota").props ]
+  end
+
+  test "on a phone the grid scrolls sideways inside its own box and the page does not" do
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+      width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
+    visit character_path(@ereb)
+    assert_selector ".gear-scroll"
+    page_overflow, grid_overflow = page.evaluate_script(<<~JS)
+      [ document.documentElement, document.querySelector(".gear-scroll") ].map((box) => box.scrollWidth - box.clientWidth)
+    JS
+    assert_equal 0, page_overflow
+    assert_operator grid_overflow, :>, 0
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   private
+    def piece(kind) = @ereb.pieces.find_by!(kind:)
+
+    def assert_ticked(*names)
+      names.each { |name| assert_selector "button[title='#{name}'][aria-pressed=true]" }
+    end
+
     def assert_bad_power_refused_and_renak_saved
       assert_selector "button[aria-pressed=true]", text: "Renak"
       assert_selector "[role=alert]", text: "Power must be a whole number from 0 to 99999"

@@ -1,0 +1,47 @@
+<%# locals: (character:) -%>
+<%= tag.section id: dom_id(character, :gear), class: "panel gear" do %>
+  <header class="gear-header">
+    <h2 id="gear-heading">Gear and props</h2>
+    <p>Gear <strong><%= character.gear_count %>/<%= character.gear_total %></strong></p>
+    <p>Props <strong><%= character.props_count %>/<%= character.props_total %></strong></p>
+  </header>
+
+  <div class="gear-scroll">
+    <table class="gear-table" aria-labelledby="gear-heading">
+      <thead>
+        <tr>
+          <th scope="col">Piece</th>
+          <th scope="col">Have</th>
+          <% Catalog::PROPS.each do |prop| %>
+            <th scope="col"><%= prop.label %></th>
+          <% end %>
+          <th scope="col">Props</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% character.ordered_pieces.each do |piece| %>
+          <%= tag.tr id: dom_id(piece), class: { "piece-missing": !piece.owned?, "piece-complete": piece.complete? } do %>
+            <th scope="row"><%= piece.label %></th>
+            <td>
+              <% name = "#{piece.label}: Have" %>
+              <%= button_to toggle_owned_piece_path(piece), class: "tick", title: name,
+                            aria: { label: name, pressed: piece.owned? } do %><% end %>
+            </td>
+            <% Catalog::PROPS.each do |prop| %>
+              <td>
+                <% if piece.applicable_props.include?(prop) %>
+                  <% name = "#{piece.label}: #{prop.label}" %>
+                  <%= button_to toggle_prop_piece_path(piece, key: prop.key), class: "tick", title: name,
+                                aria: { label: name, pressed: piece.prop?(prop.key) } do %><% end %>
+                <% else %>
+                  —
+                <% end %>
+              </td>
+            <% end %>
+            <td class="piece-count"><%= piece.props_count %>/<%= piece.props_total %></td>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

@@ -1,0 +1,5 @@
+<%# Ticks are made in quick succession. Morphing keeps the buttons in place, so a click under way when the reply to
+    the previous one arrives is not lost. %>
+<%= turbo_stream.replace dom_id(@character, :gear), method: :morph do %>
+  <%= render "characters/gear", character: @character %>
+<% end %>

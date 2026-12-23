@@ -209,7 +209,140 @@
   background: var(--missing);
 }
 
+/* The grid of pieces and props. Each button fills its cell, so there is little to miss when clicking along it. */
+.gear-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+
+.gear-header h2 {
+  margin-right: auto;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.gear-header p {
+  color: var(--muted);
+}
+
+.gear-header strong {
+  color: var(--text);
+}
+
+.gear-scroll {
+  overflow-x: auto;
+}
+
+/* Equal columns. On a phone the minimum width leaves the edge of the next column in view, a hint that there is more. */
+.gear-table {
+  width: 100%;
+  min-width: 483px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.gear-table :is(th, td) {
+  padding: 2px;
+  text-align: center;
+}
+
+.gear-table thead th {
+  padding-bottom: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+
+.gear-table thead th:first-child {
+  width: 84px;
+}
+
+/* Stays in view when the grid is scrolled sideways. */
+.gear-table :is(thead, tbody) th:first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  padding-right: 12px;
+  background: var(--surface);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.gear-table tbody tr:hover > * {
+  background: var(--border);
+}
+
+.gear-table td {
+  color: var(--muted);
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border-color: var(--missing);
+  background: color-mix(in srgb, var(--missing) 16%, transparent);
+}
+
+.tick::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--missing);
+  border-radius: 3px;
+}
+
+.tick[aria-pressed="true"] {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--done);
+}
+
+.tick[aria-pressed="true"]::before {
+  content: "✓";
+  content: "✓" / "";
+  width: auto;
+  height: auto;
+  border: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.tick:hover,
+.tick[aria-pressed="true"]:hover {
+  border-color: var(--text);
+}
+
+/* Inside the button: the scrolling box would cut off an outline around it. */
+.tick:focus-visible {
+  outline-offset: -3px;
+}
+
+.piece-missing > th {
+  color: var(--missing);
+}
+
+.gear-table .piece-count {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.gear-table .piece-complete .piece-count {
+  color: var(--done);
+}
+
 @media (max-width: 600px) {
+  .gear-header h2 {
+    flex-basis: 100%;
+  }
+
   .character-header {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:

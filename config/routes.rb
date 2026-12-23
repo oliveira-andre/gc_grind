@@ -17,5 +17,11 @@ Rails.application.routes.draw do
       post "titles/:key/toggle", action: :toggle_title, as: :toggle_title
     end
   end
+  resources :pieces, only: [] do
+    member do
+      post "owned/toggle", action: :toggle_owned, as: :toggle_owned
+      post "props/:key/toggle", action: :toggle_prop, as: :toggle_prop
+    end
+  end
   resources :resets, only: :create
 end
