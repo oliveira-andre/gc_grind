@@ -299,9 +299,8 @@ files, adapted:
   Postgres client, Chromium for system tests, gems installed, the app's
   `bin/docker-entrypoint`, Rails server on `0.0.0.0:3000`. One line
   differs: `devcine` sets `RAILS_ENV=development` in the image, and this one
-  leaves it unset. The server still runs in development, and tests run
-  inside the container then pick the test environment instead of the
-  development data.
+  leaves it unset. The server still runs in development, and nothing run
+  inside the container inherits a forced environment.
 - `docker-compose.yml`: project name `gc_grind`.
   - `db`: `postgres:16`, database `gc_grind_development`, user and password
     `postgres`, a named volume `gc_grind_db_data`.
@@ -344,9 +343,26 @@ it; `web` reaches it over the compose network anyway. And VS Code only
 auto-detects a folder named `.devcontainer` (singular); the plural name is
 kept because that is what the player asked for and uses.
 
-The test suite must never run against development data. Tests abort unless
-the environment is test, and they start from an empty test database even
-if a seed run left characters in it.
+Three more differences from `devcine`, decided during the build (builder's
+calls):
+
+- The published ports (3000 for the app, 4444 for Selenium) are bound to
+  `127.0.0.1`. `devcine` publishes them on every network interface. This app
+  has no login and is only opened on the machine that runs it, so nothing
+  else on the network should be able to reach it or drive that browser.
+- Tests inside the container run with five parallel workers
+  (`PARALLEL_WORKERS`), because each worker needs its own browser session
+  and the Selenium service allows five.
+- Docker's full name for the volume is `gc_grind_gc_grind_db_data`: Compose
+  puts the project name in front of the `gc_grind_db_data` key.
+
+The test suite must never run against development data. `bin/rails test`
+always runs in the test environment (Rails 8.1 forces it); the test helper
+also aborts in any other environment, which covers a test file run
+directly. Tests start from an empty test database even if a seed run left
+characters in it. Inside the container the test database has to be created
+once per new volume (`RAILS_ENV=test bin/rails db:prepare`); starting the
+stack creates only the development one.
 
 ## Testing and checking
 
