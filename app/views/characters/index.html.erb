@@ -1,0 +1,11 @@
+<header class="top-bar">
+  <h1>GC Grind</h1>
+</header>
+
+<%= render "characters/summary", summary: @summary %>
+
+<div class="board">
+  <% @characters.each do |character| %>
+    <%= render "characters/card", character: character %>
+  <% end %>
+</div>

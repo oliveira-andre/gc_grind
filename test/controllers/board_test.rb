@@ -1,0 +1,67 @@
+require "test_helper"
+
+class BoardTest < ActionDispatch::IntegrationTest
+  include ActionView::RecordIdentifier
+
+  setup do
+    @ereb = create_character(name: "EREB", position: 2, power_k: 750,
+                             dungeons_done: %w[ calnat ilusoes void_123 void_4 ])
+    @uno = create_character(name: "UNO", position: 1, power_k: 1200)
+    own(@ereb, Catalog.piece_keys - %w[ mascara asas ])
+  end
+
+  test "lists every character in position order" do
+    get root_path
+    assert_response :success
+    assert_equal %w[ UNO EREB ], css_select("[data-board-target=card] h2").map { |heading| heading.text.strip }
+  end
+
+  test "a card shows power, dungeons left, missing gear and props" do
+    get root_path
+    assert_select "##{dom_id(@ereb, :card)}[data-name=ereb][data-left='1']" do
+      assert_select "*", text: /750K/
+      assert_select "[data-period=daily]", text: /Today · 1 left/
+      assert_select "[data-period=weekly]", text: /This week · 0 left/
+      assert_select "[data-period=daily] button[aria-pressed=true]", text: "Calnat"
+      assert_select "[data-period=daily] button[aria-pressed=false]", text: "TOD"
+      assert_select "[data-period=weekly] button[aria-pressed=true]", 3
+      assert_select "*", text: /Gear\s+13\/15/
+      assert_select "*", text: /missing: Máscara, Asas/
+      assert_select "*", text: /Props\s+0\/72/
+    end
+  end
+
+  test "the summary adds everyone up" do
+    get root_path
+    assert_select "#summary [data-stat=daily]", text: /Daily left\s+3\/4/
+    assert_select "#summary [data-stat=weekly]", text: /Weekly left\s+3\/6/
+    assert_select "#summary [data-stat=props]", text: /Props\s+0\/144/
+    assert_select "#summary [data-stat=pieces]", text: /Pieces at 100%\s+0\/30/
+  end
+
+  test "ticking a dungeon saves it and re-renders the card and the summary" do
+    post toggle_dungeon_character_path(@ereb, key: "tod"), as: :turbo_stream
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert @ereb.reload.dungeon_done?("tod")
+    assert_select "turbo-stream[action=replace][target=?]", dom_id(@ereb, :card)
+    assert_select "turbo-stream[action=replace][target=summary]"
+  end
+
+  test "ticking again unticks" do
+    2.times { post toggle_dungeon_character_path(@ereb, key: "tod"), as: :turbo_stream }
+    assert_not @ereb.reload.dungeon_done?("tod")
+  end
+
+  test "a dungeon that is not in the lists is refused and stores nothing" do
+    post toggle_dungeon_character_path(@ereb, key: "void_9"), as: :turbo_stream
+    assert_response :not_found
+    assert_equal %w[ calnat ilusoes void_123 void_4 ], @ereb.reload.dungeons_done.sort
+  end
+
+  test "without Turbo the tick still saves and returns to the board" do
+    post toggle_dungeon_character_path(@ereb, key: "tod")
+    assert_redirected_to root_path
+    assert @ereb.reload.dungeon_done?("tod")
+  end
+end

@@ -1,10 +1,122 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+/* Tokens, base type and the controls every screen shares. Each screen's own layout lives in its own file. */
+
+:root {
+  color-scheme: dark;
+
+  --background: #0f1115;
+  --surface: #181b22;
+  --border: #2a2f3a;
+  --control-border: #5d6678;
+  --text: #e6e8ee;
+  --muted: #9aa3b2;
+  --done: #3ecf8e;
+  --missing: #f5a524;
+  --danger: #f0616d;
+
+  --control-height: 32px;
+  --radius: 6px;
+}
+
+/* Fingers need a bigger target than a mouse pointer does. */
+@media (pointer: coarse), (max-width: 600px) {
+  :root {
+    --control-height: 44px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 15px/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  padding: 12px 16px 24px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:hover {
+  border-color: var(--text);
+}
+
+button:disabled {
+  cursor: progress;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* A tick with a name. The box is always there, so ticking never changes the chip's width. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px 0 8px;
+  white-space: nowrap;
+}
+
+.chip::before {
+  content: "";
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--muted);
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--done);
+  background: var(--done);
+  color: var(--background);
+}
+
+.chip[aria-pressed="true"]::before {
+  content: "✓";
+  content: "✓" / "";
+  padding-bottom: 2px;
+  border-color: transparent;
+}
+
+.chip[aria-pressed="true"]:hover {
+  border-color: var(--text);
+}
+
+#flash {
+  margin: 12px 16px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--done);
+  border-radius: var(--radius);
+  background: var(--surface);
+}

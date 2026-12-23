@@ -1,0 +1,6 @@
+<%= turbo_stream.replace dom_id(@character, :card) do %>
+  <%= render "characters/card", character: @character %>
+<% end %>
+<%= turbo_stream.replace "summary" do %>
+  <%= render "characters/summary", summary: @summary %>
+<% end %>

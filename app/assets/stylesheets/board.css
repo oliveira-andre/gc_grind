@@ -1,0 +1,134 @@
+/* The board: top bar, account summary, one card per character. */
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.top-bar h1 {
+  font-size: 20px;
+  line-height: var(--control-height);
+}
+
+#summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 4px 0 14px;
+  color: var(--muted);
+}
+
+#summary strong {
+  margin-left: 4px;
+  color: var(--text);
+  font-size: 18px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.card-power {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dungeons {
+  display: grid;
+  gap: 10px;
+}
+
+.dungeon-group + .dungeon-group {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.dungeon-group h3 {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dungeon-group h3 span {
+  color: var(--muted);
+}
+
+/* Something still to run in this group: its count is worth a look. */
+.dungeon-group:has([aria-pressed="false"]) h3 span {
+  color: var(--text);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Label and count on the left, what they mean on the right. */
+.card-progress {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr;
+  gap: 4px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.card-progress strong {
+  color: var(--text);
+}
+
+.card-progress .card-missing {
+  color: var(--missing);
+}
+
+.card-progress progress {
+  align-self: center;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--border);
+}
+
+.card-progress progress::-webkit-progress-bar {
+  background: var(--border);
+}
+
+.card-progress progress::-webkit-progress-value {
+  background: var(--done);
+}
+
+.card-progress progress::-moz-progress-bar {
+  background: var(--done);
+}

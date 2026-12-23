@@ -1,0 +1,23 @@
+<%# locals: (character:) -%>
+<% missing_pieces = character.missing_pieces %>
+<%= tag.article id: dom_id(character, :card), class: "card",
+                data: { board_target: "card", name: character.name.downcase, left: character.dungeons_left } do %>
+  <header class="card-header">
+    <h2><%= character.name %></h2>
+    <p class="card-power"><%= character.power_label %></p>
+  </header>
+
+  <%= render "characters/dungeons", character: character %>
+
+  <div class="card-progress">
+    <p>Gear <strong><%= character.gear_count %>/<%= character.gear_total %></strong></p>
+    <% if missing_pieces.any? %>
+      <p class="card-missing">missing: <%= missing_pieces.map(&:label).join(", ") %></p>
+    <% else %>
+      <p class="card-complete">complete</p>
+    <% end %>
+
+    <p>Props <strong><%= character.props_count %>/<%= character.props_total %></strong></p>
+    <%= tag.progress value: character.props_count, max: character.props_total, "aria-label": "Props" %>
+  </div>
+<% end %>

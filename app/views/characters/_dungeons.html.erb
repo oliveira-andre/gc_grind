@@ -1,0 +1,15 @@
+<%# locals: (character:, id: nil) -%>
+<% headings = { daily: "Today", weekly: "This week" } %>
+<%= tag.div id: id, class: "dungeons" do %>
+  <% Catalog::PERIODS.each do |period| %>
+    <section class="dungeon-group" data-period="<%= period %>">
+      <h3><%= headings.fetch(period) %> · <span><%= character.dungeons_left(period) %> left</span></h3>
+      <div class="chips">
+        <% Catalog.dungeons(period).each do |dungeon| %>
+          <%= button_to dungeon.label, toggle_dungeon_character_path(character, key: dungeon.key),
+                        class: "chip", aria: { pressed: character.dungeon_done?(dungeon.key) } %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+<% end %>

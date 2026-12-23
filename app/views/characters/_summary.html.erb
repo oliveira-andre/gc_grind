@@ -1,0 +1,7 @@
+<%# locals: (summary:) -%>
+<section id="summary" aria-label="Account summary">
+  <p data-stat="daily">Daily left <strong><%= summary.daily_left %>/<%= summary.daily_total %></strong></p>
+  <p data-stat="weekly">Weekly left <strong><%= summary.weekly_left %>/<%= summary.weekly_total %></strong></p>
+  <p data-stat="props">Props <strong><%= summary.props_count %>/<%= summary.props_total %></strong></p>
+  <p data-stat="pieces">Pieces at 100% <strong><%= summary.complete_pieces %>/<%= summary.pieces_total %></strong></p>
+</section>
