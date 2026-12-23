@@ -85,7 +85,7 @@ Inputs and failure modes the spec implies without spelling out. Each has a test 
 
 1. **Two ticks in quick succession on the same character or piece.** The lists are array columns, so two overlapping requests can overwrite each other. Both must be saved. (Task 2, stale-copy tests.)
 2. **Bad numbers in Power and Frag Infinito:** empty, negative, decimal, text, absurdly large. Refused with a message, old value kept, never a 500. (Task 2 and Task 8.)
-3. **The test suite pointed at real progress.** Tests run with `RAILS_ENV=development` set (as it is inside `devcine`'s image), or after the CI seed step left 25 characters in the test database. Tests must refuse the first and survive the second. (Task 1 guard, Task 2 wipe.)
+3. **The test suite pointed at real progress.** A run that reaches another environment (`bin/rails test -e development`, or a test file run directly with `RAILS_ENV=development`), or a run after the CI seed step left 25 characters in the test database. Tests must refuse the first and survive the second. Plain `RAILS_ENV=development bin/rails test` is already safe: Rails 8.1's runner forces the test environment. (Task 1 guard, Task 2 wipe.)
 4. **Keys that are not in the lists.** A stored key whose dungeon, prop or piece was later removed is ignored in every count and never an error; a request carrying an unknown key is refused and stores nothing. (Tasks 3, 5, 8, 9.)
 5. **Search that is still on when a card re-renders.** Stray spaces, mixed case, no match, and a tick on a card while a search is active must leave the search text and the hidden cards as they were. (Task 6.)
 
@@ -215,8 +215,10 @@ Expected: 5 runs, 0 failures.
 
 - [ ] **Step 8: Check the guard**
 
-Run: `RAILS_ENV=development bin/rails test test/models/catalog_test.rb; echo "exit=$?"`
+Run: `bin/rails test test/models/catalog_test.rb -e development; echo "exit=$?"`
 Expected: the abort message from Step 3 and a non-zero exit. No test runs.
+
+(Corrected during execution: with `RAILS_ENV=development bin/rails test` there is nothing to refuse, because Rails 8.1's runner overwrites the variable with `test`. The guard covers `-e development` and test files run directly with `ruby -Itest`.)
 
 - [ ] **Step 9: Commit**
 
