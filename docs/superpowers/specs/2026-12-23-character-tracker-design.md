@@ -1,0 +1,595 @@
+# GC Grind: Grand Chase character tracker
+
+Design, 2026-12-23. Status: approved by the player with the daily / weekly
+reset split (their correction, folded in below).
+
+## Why
+
+The player keeps 25 Grand Chase characters in a Google Sheet with two tabs,
+"Geral" and "Props e Items". Every week they tick off dungeons per character,
+and over time they update each character's power, gear and gear props.
+
+The sheet does the job badly in three ways. There is no way to jump to one
+character. What a character still needs is spread over three blocks and a
+second tab. And starting a new day or week means clearing dungeon cells by
+hand, right next to cells that must never be cleared.
+
+This app replaces the sheet. Success is: the player stops opening the sheet.
+
+## Goals
+
+1. Every character is a card on one page, and typing a name finds it.
+2. A card shows, at a glance: power, the dungeons still to do today and this
+   week, the gear pieces still missing, and how far along the props are.
+3. Everything the sheet tracks can be edited, and each edit is saved the
+   moment it is made. Progress survives restarts.
+4. Three resets, each for every character at once: daily dungeons only,
+   weekly dungeons only, or both. A reset marks its dungeons as not done and
+   changes nothing else.
+5. The app starts with what the sheet holds today.
+6. The project gets a dev container set up like the one in the player's
+   `devcine` project.
+
+## Non-goals
+
+- Login, accounts, more than one player, deploying it anywhere. It runs on
+  the player's machine. The Kamal and production Docker files that came with
+  the Rails template stay untouched.
+- Resetting on a schedule, undoing a reset, a history of past days or weeks.
+- Screens for editing the lists themselves (dungeons, pieces, props, titles)
+  or for adding and removing characters. Those change in the code.
+- Writing back to the Google Sheet, or importing from it a second time.
+- Backing up or exporting progress. Once the sheet is retired the database
+  is the only copy; a backup is a sensible later addition, not part of this.
+- Using it from another device. It is opened on the machine that runs it.
+  "Phone width" below means the layout holds up in a narrow window.
+- The sheet's unlabeled checkbox ("did every weekly dungeon with this
+  character"). The player said to leave it out for now. A card with 0 left
+  already says the same thing.
+- Character portraits or any game artwork. Cards are text.
+
+## Anti-goals
+
+These would make it a failure even if everything "works":
+
+- Any reset touching power, gear, props, titles or any other kept value.
+  The player's words: "never reset props, attributes, gears neither the
+  power".
+- A reset clearing dungeons outside its own group (Reset daily wiping a
+  weekly tick, or the other way round).
+- Running setup or seeds again overwriting progress already entered.
+- A Save button, or any way to lose a tick by forgetting to save.
+- The screen showing something as saved when the save failed.
+- Ticking a dungeon being slower than in the sheet. It must be one click from
+  the main page, and the page must keep its place (search text, filter,
+  scroll) afterwards.
+
+## What is tracked
+
+Per character. Labels are the player's own words from the sheet.
+
+| Thing | Values | Cleared by |
+|---|---|---|
+| Power ("ATAK TOTAL") | whole number of thousands, shown as `750K` | never |
+| Daily dungeons: TOD, Calnat | done / not done, each | **Reset daily, Reset all** |
+| Weekly dungeons: Ilusões, Void 1/2/3, Void 4 | done / not done, each | **Reset weekly, Reset all** |
+| Lendário/Caos | Falta, Lendário or Caos | never |
+| Infinito 3+ | yes / no | never |
+| Frag Infinito | a whole number, or empty | never |
+| Cristais: Missões | yes / no | never |
+| Títulos: Renak, Incubadora, Harkyon, Vazio 1 | yes / no, each | never |
+| 15 pieces: Elmo, Cota, Calça, Luva, Bota, Capa, Arma, Diadema, Máscara, Asas, Facas, Escudo, Anel, Brinco, Piercing | has it / missing, each | never |
+| Props on each piece: Acerto Crítico, Dano Crítico, Ataque, Ataque Especial, Back Attack | yes / no, each | never |
+
+Back Attack does not exist on Anel, Brinco and Piercing. So a character has
+12 x 5 + 3 x 4 = 72 props, and the account has 25 x 72 = 1800.
+
+The player decided: in the dungeon columns FALTA means not done, and OK and
+X both mean done. TOD and Calnat are daily; Ilusões, Void 1/2/3 and Void 4
+are weekly. Every piece has the same five props, and those five are the
+best ones to have.
+
+### Counts shown
+
+- **Dungeons left** for a character, shown as two numbers: daily dungeons
+  not done, out of 2, and weekly dungeons not done, out of 3.
+- **Gear**: pieces the character has, out of 15, plus the names of the
+  missing ones.
+- **Props**: props ticked, out of 72. Props count whether or not the piece is
+  marked as had. The sheet keeps those on separate tabs and they disagree in
+  places (EREB's Máscara is FALTA on one tab and has 4 props on the other),
+  so the app does not tie them together either.
+- **Piece at 100%**: every prop that exists for that piece is ticked.
+- **Account summary** (the sheet's "Resumo da conta"): daily dungeons left
+  out of 50, weekly dungeons left out of 75, props out of 1800, pieces at
+  100% out of 375.
+
+All totals come from the lists and the number of characters. None are typed
+in as fixed numbers. The sheet's own summary has a wrong formula for HOLY
+(it shows 45/72 where the cells add up to 35/72); the app is the calculation
+now, so that is not carried over.
+
+## Screens
+
+Two screens. Labels for game things are in Portuguese exactly as in the
+sheet. Buttons and headings are in English.
+
+### The board (home page)
+
+A top bar with the search box, a "With dungeons left" filter, the account
+summary and the three reset buttons. Below it, the 25 cards in sheet order.
+
+```
+GC Grind  [ search character... ] [ With dungeons left ]
+                                  [ Reset daily ] [ Reset weekly ] [ Reset all ]
+Daily left 44/50  ·  Weekly left 65/75  ·  Props 242/1800  ·  Pieces at 100% 29/375
+
++--------------------------------------+  +--------------------------------------+
+| EREB                           750K  |  | UNO                           1200K  |
+|                                      |  |                                      |
+| TODAY · 1 left                       |  | TODAY · 1 left                       |
+| [ TOD ] [x Calnat]                   |  | [ TOD ] [x Calnat]                   |
+| THIS WEEK · 0 left                   |  | THIS WEEK · 0 left                   |
+| [x Ilusões] [x Void 1/2/3] [x Void 4]|  | [x Ilusões] [x Void 1/2/3] [x Void 4]|
+|                                      |  |                                      |
+| GEAR · 13/15                         |  | GEAR · 15/15                         |
+| missing: Máscara, Asas               |  | complete                             |
+|                                      |  |                                      |
+| PROPS · 66/72  ###########-          |  | PROPS · 45/72  #######-----          |
++--------------------------------------+  +--------------------------------------+
+```
+
+(These are the real numbers the app should show right after the import.)
+
+- Clicking a dungeon chip on a card flips it between done and not done right
+  there. The card's "left" counts and the account summary update. Nothing
+  else on the page moves.
+- Daily and weekly dungeons are shown as two separate groups, so it is
+  obvious which button clears which.
+- Everything else on a card is read-only. Clicking the character's name
+  opens that character's page.
+- **Search** filters the cards as the player types: any part of the name,
+  upper or lower case. An empty result says so. Clearing the box brings
+  every card back.
+- **With dungeons left** hides characters that have nothing left, daily or
+  weekly. It combines with the search.
+
+### A character's page
+
+Where everything about one character is edited.
+
+```
+< UNO                         EREB                          IRIS >     [ Board ]
+
+Power  [ 750 ] K
+
+TODAY                                                             1 left
+[ TOD ] [x Calnat]
+
+THIS WEEK                                                         0 left
+[x Ilusões] [x Void 1/2/3] [x Void 4]
+
+PROGRESS
+Lendário/Caos   ( Falta | Lendário | *Caos )
+Infinito 3+     [x]
+Frag Infinito   [      ]
+Cristais        [x Missões]
+Títulos         [ Renak ] [ Incubadora ] [ Harkyon ] [x Vazio 1]
+
+GEAR AND PROPS                                             13/15 · 66/72
+Piece      Have   Acerto C.  Dano C.  Ataque  Atq. Esp.  Back Atk
+Elmo        x        x         x        x        x          x       5/5
+Cota        x        x         x        x        .          x       4/5
+...
+Máscara     .        x         x        x        .          x       4/5
+...
+Anel        x        x         x        .        x          -       3/4
+```
+
+- Every tick, option and number saves as soon as it is changed. Numbers save
+  when the player leaves the field or presses Enter.
+- Power and Frag Infinito accept whole numbers from 0 up. Anything else is
+  refused with a visible message and the old value stays.
+- The arrows at the top go to the previous and next character in board
+  order, so the player can walk the whole roster without going back.
+- Missing things must stand out: a piece the character lacks and a prop that
+  is not ticked should be easy to spot when scanning the grid.
+
+### Resets
+
+Three buttons on the board, named by the player. Each acts on every
+character at once and asks before it does anything.
+
+| Button | Marks as not done | Asks |
+|---|---|---|
+| Reset daily | TOD, Calnat | "Reset the daily dungeons (TOD, Calnat) for all 25 characters? Weekly dungeons, power, gear and props are not affected." |
+| Reset weekly | Ilusões, Void 1/2/3, Void 4 | "Reset the weekly dungeons (Ilusões, Void 1/2/3, Void 4) for all 25 characters? Daily dungeons, power, gear and props are not affected." |
+| Reset all | all five | "Reset all daily and weekly dungeons for all 25 characters? Power, gear and props are not affected." |
+
+The dungeon names and the character count in those questions come from the
+lists, so they stay right when a dungeon is added. After a reset the board
+reloads and says which reset ran. The three buttons should not look alike
+enough to be confused, and Reset all should not be the easiest one to hit
+by accident.
+
+## Starting data
+
+Taken from the sheet as it was on 2026-12-23. The values are in the appendix
+of this document and go into the repository as seed data. The app never
+contacts Google.
+
+- Names as in the sheet, trimmed, in the order of the "Geral" tab.
+- Power: `>750K` becomes 750.
+- Dungeons, pieces, titles, Infinito 3+, Missões: OK or X becomes yes, FALTA
+  becomes no. (Two cells say `FALTA.` with a stray dot. They are FALTA.)
+- Lendário/Caos: CAOS becomes Caos, FALTA becomes Falta.
+- Frag Infinito: the sheet has X in every row, which is not a number. It
+  starts empty.
+- Which pieces a character has: the 12 gear columns of "Geral", ANEL from
+  the first block, and Brinco and Piercing from the "Desmanche" block.
+- Props: imported for UNO, EREB, IRIS, KALLIA, MARI and VEIGAS only. The
+  other 19 characters carry one identical copied template in the sheet (the
+  player confirmed it is a placeholder) and start with no props. The player
+  will fill them in the app.
+
+Seeds only add characters that do not exist yet. They never change a
+character that is already there. Adding a new character later means adding
+a line to the seed list and running seeds again.
+
+## Approaches considered
+
+1. **Columns copied from the sheet.** One database column per dungeon and
+   per piece. Least to write today. Every new dungeon, piece or title means a
+   database change, and the game has already added one mid-sheet (Void 4).
+2. **Everything editable in the app.** Dungeons, pieces, props and titles as
+   records with their own settings screens. The player could add "Void 5"
+   alone. It roughly doubles the screens, for something that happens a few
+   times a year.
+3. **Lists in one file, progress in the database.** The lists live in one
+   place in the code. The database stores, per character, which of those
+   names are done or owned. Adding a dungeon is one line. The dungeon ticks
+   sit in their own field, so a reset writes to that field and cannot reach
+   anything else.
+
+**Chosen: 3.** The player described outcomes and left the how to the
+builder, so this is the builder's call, not something the player picked.
+It keeps every reset safe by construction and makes the changes the game is
+likely to bring cheap, without building settings screens nobody asked for.
+
+Also rejected: a single-page JavaScript app with a JSON API (the project
+already ships Hotwire, and nothing here needs more), and keeping progress in
+the browser only (the project is set up with Postgres, and a database is the
+safer place for a year of progress).
+
+## How it is built (builder's calls)
+
+- **Stack:** what the repository already has. Rails 8.1, Postgres, Turbo and
+  Stimulus through importmap, plain CSS through Propshaft. No Node build
+  step, no CSS framework, and no new gems expected.
+- **Pages** are rendered by Rails. Each tick is a small request, and the
+  response swaps just the parts that changed (Turbo). Search and the filter
+  run in the browser over the cards already on the page (Stimulus); with 25
+  cards there is nothing to ask the server.
+- **The lists** (dungeons, pieces, props, titles, the Lendário/Caos options)
+  live in one file. Each entry has a stable key and the label shown. Each
+  dungeon also says whether it is daily or weekly. Pieces also say which
+  props do not apply to them. A stored key that is no longer in the list is
+  ignored, not an error.
+- **Data shape:** two tables.
+  - `characters`: name (unique), position, power in thousands, the list of
+    dungeons currently done (daily and weekly together), Lendário/Caos,
+    Infinito 3+, Frag Infinito, Cristais Missões, the list of titles held.
+  - `pieces`: one row per character per piece (15 each, created with the
+    character): which piece, whether the character has it, the list of
+    props it has.
+  - The lists of names are Postgres array columns holding keys from the
+    lists file.
+- **Resets** take the daily dungeons, the weekly dungeons, or all of them
+  out of the dungeons-done list on every character, in one transaction.
+  Which dungeons belong to which reset is read from the lists file. The
+  dungeons-done list is the only field reset code writes to, and resets are
+  the only code that writes to more than one character.
+
+## Dev container
+
+A `.devcontainers/` folder (same name as in `devcine`) with the same three
+files, adapted:
+
+- `Dockerfile`: as in `devcine`. Ruby 3.4.7 slim, development environment,
+  Postgres client, Chromium for system tests, gems installed, the app's
+  `bin/docker-entrypoint`, Rails server on `0.0.0.0:3000`. One line
+  differs: `devcine` sets `RAILS_ENV=development` in the image, and this one
+  leaves it unset. The server still runs in development, and tests run
+  inside the container then pick the test environment instead of the
+  development data.
+- `docker-compose.yml`: project name `gc_grind`.
+  - `db`: `postgres:16`, database `gc_grind_development`, user and password
+    `postgres`, a named volume `gc_grind_db_data`.
+  - `web`: built from that Dockerfile, the repository mounted at `/rails`,
+    port 3000, `DATABASE_URL=postgres://postgres:postgres@db`, and the same
+    Selenium variables as `devcine`.
+  - `selenium`: as in `devcine`.
+  - Left out, because this project does not use them: the `redis` service,
+    `REDIS_URL`, and the database_cleaner variable.
+- `devcontainer.json`: as in `devcine` with the name changed. The
+  post-create command also prepares the database
+  (`bundle install && bin/rails db:prepare`) so the container opens with the
+  25 characters already in it.
+
+`config/database.yml` is not changed. On the Mac the app keeps using the
+local Postgres. Inside the container `DATABASE_URL` supplies the host and
+login, and the database names still come from `database.yml`.
+
+**Two ways to run, two separate databases.** Started on the Mac
+(`bin/dev`), progress lives in the Mac's Postgres. Started in the
+container, it lives in the `gc_grind_db_data` volume. They do not share
+progress: something ticked in one does not appear in the other, and the one
+not used keeps showing the sheet's starting state. Both must work on their
+own and both start with the 25 characters. The README says how to start
+each and states plainly that they are separate. (Builder's call. Flagged
+for the player below.)
+
+The container must prepare its own database however it is started. The
+post-create command only runs under a dev-container tool, and `devcine`'s
+server command does not trigger the prepare step in `bin/docker-entrypoint`.
+So bringing the stack up with plain
+`docker compose -f .devcontainers/docker-compose.yml up` must also end with
+a migrated, seeded database and a running server, including on a second
+start (a stale `tmp/pids/server.pid` in the mounted folder must not block
+it).
+
+Two things specific to this machine. A local Postgres already listens on
+5432, which `devcine` publishes to the host, so here `db` does not publish
+it; `web` reaches it over the compose network anyway. And VS Code only
+auto-detects a folder named `.devcontainer` (singular); the plural name is
+kept because that is what the player asked for and uses.
+
+The test suite must never run against development data. Tests abort unless
+the environment is test, and they start from an empty test database even
+if a seed run left characters in it.
+
+## Testing and checking
+
+- Tests with the Minitest setup already in the repository.
+- Counts: props out of 72 with Back Attack excluded on the three pieces,
+  missing gear, daily and weekly dungeons left, the account summary.
+- Resets, each of the three: its own dungeons become not done for every
+  character, the other group's ticks are still there (for Reset daily and
+  Reset weekly), and power, pieces, props, titles and the other kept values
+  are exactly what they were.
+- Each kind of edit saves and shows the new state; bad numbers are refused.
+- Seeds: totals match the appendix (EREB 66/72, account props 242/1800), and
+  running seeds twice changes nothing.
+- One browser-driven test of the main loop: search for a character, tick a
+  daily and a weekly dungeon, Reset daily and see only the daily tick go,
+  then Reset weekly. It uses local headless Chrome, or the `selenium`
+  service when the Selenium variables are set.
+- Before calling it done the builder runs the app, looks at the board and a
+  character page in a real browser at desktop and phone width, and brings
+  the dev container up and loads the board from it.
+
+## Left to the builder
+
+- The look. Direction only: dark, dense, readable from a second monitor
+  while playing. Done is clearly different from not done; missing gear and
+  unticked props are easy to spot. Cards flow in a grid, several across on a
+  desktop, one across on a phone.
+- File names, routes, URLs, how the character page is addressed.
+- How Turbo is used to swap the changed parts.
+- Whether prev/next wraps around at the ends.
+- Whether a card disappears immediately when its last dungeon is ticked
+  while "With dungeons left" is on. Either is fine.
+- Keyboard niceties in the search box (Esc to clear, Enter to open a single
+  match).
+
+## Readings the player still has to confirm
+
+The builder made these from the sheet alone. Each is cheap to change.
+
+1. **The bottom block of "Geral".** Frag Infinito is a number the player
+   types. "Desmanche: Brinco, Piercing" means the character has that piece,
+   so those two join the other 13 pieces. Cristais Missões is a yes / no.
+   None of the three is cleared by any reset.
+2. **Lendário/Caos** is a three-way choice (Falta, Lendário, Caos) and is
+   not cleared by any reset.
+3. **The container and the Mac keep separate progress.** If the player
+   wants one shared database instead, the compose file changes.
+4. **Props are imported for six characters, not three.** The player named
+   MARI, UNO and EREB as the ones they started. IRIS, KALLIA and VEIGAS also
+   differ from the copied template, so they are imported too. Without those
+   three the starting totals would be 139/1800 props and 18/375 pieces at
+   100%.
+
+## Appendix: the sheet on 2026-12-23
+
+`Y` is yes (OK or X in the sheet), `-` is no (FALTA), `n/a` does not exist.
+
+### A1. Power and dungeons (TOD and Calnat are daily, the rest weekly)
+
+| # | Name | Power (K) | TOD | Calnat | Ilusões | Void 1/2/3 | Void 4 |
+|---|---|---|---|---|---|---|---|
+| 1 | EREB | 750 | - | Y | Y | Y | Y |
+| 2 | UNO | 1200 | - | Y | Y | Y | Y |
+| 3 | IRIS | 500 | - | - | - | - | - |
+| 4 | KALLIA | 150 | - | - | - | - | - |
+| 5 | MARI | 1250 | - | Y | - | Y | - |
+| 6 | VEIGAS | 150 | - | - | - | - | - |
+| 7 | AI | 700 | - | Y | - | - | - |
+| 8 | DECANE | 300 | - | - | - | - | - |
+| 9 | ELESIS | 250 | - | - | - | - | - |
+| 10 | LIRE | 150 | - | - | - | - | - |
+| 11 | ARME | 550 | - | - | - | - | - |
+| 12 | SIEGHART | 150 | - | - | - | - | - |
+| 13 | JIN | 250 | - | - | - | - | - |
+| 14 | LASS | 150 | - | - | - | - | - |
+| 15 | DIO | 1000 | - | Y | Y | Y | Y |
+| 16 | ZERO | 200 | - | - | - | - | - |
+| 17 | LUPUS | 200 | - | - | - | - | - |
+| 18 | HOLY | 1150 | - | Y | - | - | - |
+| 19 | REY | 300 | - | - | - | - | - |
+| 20 | AMY | 600 | - | - | - | - | - |
+| 21 | RONAN | 150 | - | - | - | - | - |
+| 22 | RYAN | 150 | - | - | - | - | - |
+| 23 | AZIN | 150 | - | - | - | - | - |
+| 24 | LIN | 150 | - | - | - | - | - |
+| 25 | EDEL | 450 | - | - | - | - | - |
+
+### A2. Kept trackers
+
+| Name | Lendário/Caos (raw) | Infinito 3+ | Frag Infinito (raw) | Renak | Incubadora | Harkyon | Vazio 1 | Missões |
+|---|---|---|---|---|---|---|---|---|
+| EREB | CAOS | Y | X | - | - | - | Y | Y |
+| UNO | CAOS | Y | X | Y | - | - | Y | Y |
+| IRIS | FALTA | - | X | - | - | - | Y | Y |
+| KALLIA | FALTA | - | X | - | - | - | Y | Y |
+| MARI | CAOS | Y | X | Y | - | - | Y | Y |
+| VEIGAS | FALTA | - | X | - | - | - | Y | Y |
+| AI | CAOS | Y | X | - | - | - | Y | Y |
+| DECANE | FALTA | - | X | - | - | - | Y | Y |
+| ELESIS | FALTA | - | X | - | - | - | Y | Y |
+| LIRE | FALTA | - | X | - | - | - | Y | Y |
+| ARME | FALTA | - | X | - | - | - | Y | Y |
+| SIEGHART | FALTA | - | X | - | - | - | Y | Y |
+| JIN | FALTA | - | X | - | - | - | Y | Y |
+| LASS | FALTA | - | X | - | - | - | Y | Y |
+| DIO | CAOS | Y | X | Y | - | - | Y | Y |
+| ZERO | FALTA | - | X | - | - | - | Y | Y |
+| LUPUS | FALTA | - | X | - | - | - | Y | Y |
+| HOLY | FALTA | Y | X | Y | - | - | Y | Y |
+| REY | FALTA | - | X | - | - | - | Y | Y |
+| AMY | FALTA | - | X | - | - | - | Y | Y |
+| RONAN | FALTA | - | X | - | - | - | Y | Y |
+| RYAN | FALTA | - | X | - | - | - | Y | Y |
+| AZIN | FALTA | - | X | - | - | - | Y | Y |
+| LIN | FALTA | - | X | - | - | - | Y | Y |
+| EDEL | FALTA | - | X | - | - | - | Y | Y |
+
+### A3. Pieces the character has
+
+| Name | Elmo | Cota | Calça | Luva | Bota | Capa | Arma | Diadema | Máscara | Asas | Facas | Escudo | Anel | Brinco | Piercing |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| EREB | Y | Y | Y | Y | Y | Y | Y | Y | - | - | Y | Y | Y | Y | Y |
+| UNO | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| IRIS | Y | Y | Y | Y | Y | Y | Y | - | - | - | - | - | Y | Y | Y |
+| KALLIA | - | - | - | - | - | - | Y | - | - | - | - | - | Y | Y | Y |
+| MARI | Y | Y | Y | Y | Y | Y | Y | - | - | - | - | - | Y | Y | Y |
+| VEIGAS | - | - | - | - | - | - | Y | - | - | - | - | - | Y | Y | Y |
+| AI | Y | Y | Y | Y | Y | Y | Y | - | - | - | - | - | Y | Y | Y |
+| DECANE | - | - | - | - | - | - | Y | - | - | - | - | - | Y | Y | Y |
+| ELESIS | - | - | - | - | - | - | Y | - | - | - | - | - | Y | Y | Y |
+| LIRE | - | - | - | - | - | - | Y | - | - | - | - | - | Y | Y | Y |
+| ARME | Y | Y | Y | Y | Y | Y | Y | - | - | - | - | - | Y | Y | Y |
+| SIEGHART | - | - | - | - | - | - | - | - | - | - | - | - | Y | Y | Y |
+| JIN | - | - | - | - | - | - | Y | - | - | - | - | - | Y | Y | Y |
+| LASS | - | - | - | - | - | - | - | - | - | - | - | - | Y | Y | Y |
+| DIO | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| ZERO | - | - | - | - | - | - | Y | - | - | - | - | - | Y | Y | Y |
+| LUPUS | - | - | - | - | - | - | Y | - | - | - | - | - | Y | Y | Y |
+| HOLY | Y | Y | Y | Y | Y | Y | Y | - | - | - | - | - | Y | Y | Y |
+| REY | - | - | - | - | - | - | Y | - | - | - | - | - | - | Y | Y |
+| AMY | Y | Y | Y | Y | Y | Y | Y | - | - | - | - | - | - | Y | Y |
+| RONAN | - | - | - | - | - | - | Y | - | - | - | - | - | - | Y | Y |
+| RYAN | - | - | - | - | - | - | - | - | - | - | - | - | - | Y | Y |
+| AZIN | - | - | - | - | - | - | - | - | - | - | - | - | - | Y | Y |
+| LIN | - | - | - | - | - | - | - | - | - | - | - | - | - | Y | Y |
+| EDEL | Y | Y | Y | Y | Y | Y | Y | - | - | - | - | - | - | Y | Y |
+
+### A4. Props (only the six characters whose props were filled in by hand)
+
+| Name | Piece | Acerto Crítico | Dano Crítico | Ataque | Ataque Especial | Back Attack |
+|---|---|---|---|---|---|---|
+| UNO | Elmo | Y | Y | Y | Y | Y |
+| UNO | Cota | Y | Y | Y | Y | - |
+| UNO | Calça | Y | Y | Y | Y | Y |
+| UNO | Luva | Y | Y | Y | Y | Y |
+| UNO | Bota | Y | Y | Y | Y | Y |
+| UNO | Capa | Y | Y | Y | Y | - |
+| UNO | Arma | Y | Y | Y | Y | Y |
+| UNO | Diadema | - | - | - | - | - |
+| UNO | Máscara | - | - | - | - | - |
+| UNO | Asas | - | - | - | - | - |
+| UNO | Facas | - | - | - | - | - |
+| UNO | Escudo | - | - | - | - | - |
+| UNO | Anel | Y | Y | Y | Y | n/a |
+| UNO | Brinco | Y | Y | Y | Y | n/a |
+| UNO | Piercing | Y | Y | Y | Y | n/a |
+| EREB | Elmo | Y | Y | Y | Y | Y |
+| EREB | Cota | Y | Y | Y | - | Y |
+| EREB | Calça | Y | Y | Y | Y | - |
+| EREB | Luva | Y | Y | Y | Y | Y |
+| EREB | Bota | Y | Y | Y | Y | Y |
+| EREB | Capa | Y | Y | Y | Y | - |
+| EREB | Arma | Y | Y | Y | Y | Y |
+| EREB | Diadema | Y | Y | Y | Y | Y |
+| EREB | Máscara | Y | Y | Y | - | Y |
+| EREB | Asas | Y | Y | Y | Y | - |
+| EREB | Facas | Y | Y | Y | Y | Y |
+| EREB | Escudo | Y | Y | Y | Y | Y |
+| EREB | Anel | Y | Y | - | Y | n/a |
+| EREB | Brinco | Y | Y | Y | Y | n/a |
+| EREB | Piercing | Y | Y | Y | Y | n/a |
+| IRIS | Elmo | Y | Y | Y | Y | Y |
+| IRIS | Cota | Y | Y | Y | Y | Y |
+| IRIS | Calça | Y | Y | Y | Y | Y |
+| IRIS | Luva | Y | Y | Y | Y | Y |
+| IRIS | Bota | Y | Y | Y | Y | Y |
+| IRIS | Capa | Y | Y | Y | Y | Y |
+| IRIS | Arma | Y | Y | Y | Y | Y |
+| IRIS | Diadema | - | - | - | - | - |
+| IRIS | Máscara | - | - | - | - | - |
+| IRIS | Asas | - | - | - | - | - |
+| IRIS | Facas | - | - | - | - | - |
+| IRIS | Escudo | - | - | - | - | - |
+| IRIS | Anel | Y | Y | Y | Y | n/a |
+| IRIS | Brinco | - | - | - | - | n/a |
+| IRIS | Piercing | - | - | - | - | n/a |
+| KALLIA | Elmo | Y | Y | Y | Y | Y |
+| KALLIA | Cota | Y | Y | Y | - | - |
+| KALLIA | Calça | Y | Y | Y | Y | Y |
+| KALLIA | Luva | Y | Y | - | Y | Y |
+| KALLIA | Bota | Y | Y | Y | - | - |
+| KALLIA | Capa | Y | Y | - | Y | Y |
+| KALLIA | Arma | Y | Y | Y | - | Y |
+| KALLIA | Diadema | - | - | - | - | - |
+| KALLIA | Máscara | - | - | - | - | - |
+| KALLIA | Asas | - | - | - | - | - |
+| KALLIA | Facas | - | - | - | - | - |
+| KALLIA | Escudo | - | - | - | - | - |
+| KALLIA | Anel | Y | Y | - | Y | n/a |
+| KALLIA | Brinco | - | - | - | - | n/a |
+| KALLIA | Piercing | - | - | - | - | n/a |
+| MARI | Elmo | - | Y | Y | Y | Y |
+| MARI | Cota | Y | Y | Y | Y | Y |
+| MARI | Calça | Y | Y | Y | Y | - |
+| MARI | Luva | Y | - | Y | Y | Y |
+| MARI | Bota | Y | Y | - | - | - |
+| MARI | Capa | Y | Y | - | - | - |
+| MARI | Arma | Y | Y | - | Y | Y |
+| MARI | Diadema | - | - | - | - | - |
+| MARI | Máscara | - | - | - | - | - |
+| MARI | Asas | - | - | - | - | - |
+| MARI | Facas | - | - | - | - | - |
+| MARI | Escudo | - | - | - | - | - |
+| MARI | Anel | Y | Y | - | Y | n/a |
+| MARI | Brinco | - | - | - | - | n/a |
+| MARI | Piercing | - | - | - | - | n/a |
+| VEIGAS | Elmo | Y | - | Y | Y | Y |
+| VEIGAS | Cota | Y | - | Y | Y | Y |
+| VEIGAS | Calça | Y | Y | Y | - | - |
+| VEIGAS | Luva | Y | - | Y | Y | Y |
+| VEIGAS | Bota | Y | Y | Y | Y | Y |
+| VEIGAS | Capa | Y | Y | Y | Y | - |
+| VEIGAS | Arma | Y | Y | - | - | Y |
+| VEIGAS | Diadema | - | - | - | - | - |
+| VEIGAS | Máscara | - | - | - | - | - |
+| VEIGAS | Asas | - | - | - | - | - |
+| VEIGAS | Facas | - | - | - | - | - |
+| VEIGAS | Escudo | - | - | - | - | - |
+| VEIGAS | Anel | - | - | - | - | n/a |
+| VEIGAS | Brinco | Y | Y | Y | - | n/a |
+| VEIGAS | Piercing | Y | Y | Y | - | n/a |
+
+Totals to check the import against: UNO 45/72, EREB 66/72, IRIS 39/72, KALLIA 31/72, MARI 28/72, VEIGAS 33/72.
+
+The other 19 characters all carry one identical copied template in the sheet (verified identical) and start with no props.
+
