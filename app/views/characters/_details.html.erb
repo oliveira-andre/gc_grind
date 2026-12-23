@@ -6,14 +6,21 @@
     <p class="refused" role="alert">Not saved: <%= errors.to_sentence %>.</p>
   <% end %>
 
-  <% { power_k: "K", frag_infinito: nil }.each do |attribute, unit| %>
-    <%= form_with model: character, class: "field", html: { novalidate: true },
-                  data: { controller: "autosave", action: "formdata->autosave#flagUnreadable" } do |form| %>
+  <% [
+       [ :power_k, Character::POWER_K_RANGE, Character::POWER_K_MESSAGE, "K" ],
+       [ :frag_infinito, Character::FRAG_INFINITO_RANGE, Character::FRAG_INFINITO_MESSAGE, nil ]
+     ].each do |attribute, range, message, unit| %>
+    <%= form_with model: character, class: "field number-field", html: { novalidate: true },
+                  data: { controller: "autosave",
+                          action: "submit->autosave#check turbo:before-morph-element->autosave#protect" } do |form| %>
       <%= form.label attribute, class: "field-label" %>
       <div class="number">
-        <%= form.number_field attribute, min: 0, step: 1, inputmode: "numeric", autocomplete: "off",
-                              data: { action: "change->autosave#submit" } %>
+        <%= form.number_field attribute, min: range.min, max: range.max, step: 1, required: attribute == :power_k,
+                              inputmode: "numeric", autocomplete: "off",
+                              data: { autosave_target: "field", action: "change->autosave#submit blur->autosave#leave" } %>
         <% if unit %><span><%= unit %></span><% end %>
+        <%= tag.p class: "refusal", data: { autosave_target: "refusal",
+                                            message: "Not saved: #{character.errors.full_message(attribute, message)}." } %>
       </div>
     <% end %>
   <% end %>

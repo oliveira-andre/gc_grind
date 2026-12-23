@@ -83,7 +83,7 @@
 }
 
 /* Dungeons beside progress; anything after them takes the full width. */
-@media (min-width: 900px) {
+@media (min-width: 1000px) {
   .character-page {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
@@ -155,6 +155,19 @@
   font-weight: 600;
 }
 
+/* Beside its field, in a place that is always kept free: a longer text spills over instead of moving the controls. */
+.refusal {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: var(--control-height);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
 .number input:hover {
   border-color: var(--text);
 }
@@ -216,8 +229,9 @@
     grid-template-columns: 104px minmax(0, 1fr);
   }
 
-  /* A row of buttons needs the whole width, so its label goes above. */
-  .field[role="group"] {
+  /* A row of buttons, or a number and its refusal, needs the whole width, so the label goes above. */
+  .field[role="group"],
+  .number-field {
     grid-template-columns: minmax(0, 1fr);
   }
 }

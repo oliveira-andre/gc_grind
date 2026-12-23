@@ -77,4 +77,41 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     @ereb.reload
     assert_equal [ 800, %w[ renak ] ], [ @ereb.power_k, @ereb.titles ]
   end
+
+  test "typing in one number is not disturbed by the save of the other" do
+    visit character_path(@ereb)
+    fill_in "Power", with: "800"
+    find_field("Power").send_keys(:tab)
+    "12345".each_char do |digit|
+      page.driver.browser.switch_to.active_element.send_keys(digit)
+      sleep 0.08
+    end
+    assert_field "Frag Infinito", with: "12345"
+    wait_for_rerender(details) { find("h1").click }
+    assert_field "Frag Infinito", with: "12345"
+    assert_equal [ 800, 12345 ], [ @ereb.reload.power_k, @ereb.frag_infinito ]
+  end
+
+  test "a bad number followed at once by a tick gives the message and saves the tick" do
+    visit character_path(@ereb)
+    fill_in "Power", with: "-5"
+    click_button "Renak"
+    assert_bad_power_refused_and_renak_saved
+  end
+
+  test "a bad number followed by a slow click on a tick gives the message and saves the tick" do
+    visit character_path(@ereb)
+    fill_in "Power", with: "-5"
+    page.driver.browser.action.move_to(find_button("Renak").native)
+      .click_and_hold.pause(duration: 0.1).release.perform
+    assert_bad_power_refused_and_renak_saved
+  end
+
+  private
+    def assert_bad_power_refused_and_renak_saved
+      assert_selector "button[aria-pressed=true]", text: "Renak"
+      assert_selector "[role=alert]", text: "Power must be a whole number from 0 to 99999"
+      assert_field "Power", with: "750"
+      assert_equal [ 750, %w[ renak ] ], [ @ereb.reload.power_k, @ereb.titles ]
+    end
 end
