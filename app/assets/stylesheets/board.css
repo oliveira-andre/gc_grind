@@ -40,6 +40,32 @@
   accent-color: var(--done);
 }
 
+/* At the far end of the bar, away from search and filter. */
+.resets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Set apart behind a divider, so it is not hit by someone aiming at the other two. */
+.reset-all {
+  margin-left: 16px;
+  padding-left: 24px;
+  border-left: 1px solid var(--control-border);
+}
+
+button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+button.danger:hover {
+  background: var(--danger);
+  color: var(--background);
+}
+
 .no-match {
   color: var(--muted);
 }

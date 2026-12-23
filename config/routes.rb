@@ -16,4 +16,5 @@ Rails.application.routes.draw do
       post "dungeons/:key/toggle", action: :toggle_dungeon, as: :toggle_dungeon
     end
   end
+  resources :resets, only: :create
 end

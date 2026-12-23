@@ -1,0 +1,9 @@
+<% count = Character.count %>
+<div class="resets">
+  <% DungeonReset::SCOPES.each do |scope| %>
+    <%= button_to "Reset #{scope}", resets_path(scope: scope),
+                  class: ("danger" if scope == "all"),
+                  form_class: [ "button_to", ("reset-all" if scope == "all") ],
+                  form: { data: { turbo_confirm: reset_confirmation(scope, count) } } %>
+  <% end %>
+</div>
