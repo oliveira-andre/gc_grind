@@ -22,7 +22,24 @@ Capybara.server = :puma, { Silent: true }
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include ActionView::RecordIdentifier
 
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1000 ]
+  # The dev container sets SELENIUM_REMOTE_HOST: the browser then runs in the selenium service, not here.
+  if ENV["SELENIUM_REMOTE_HOST"].present?
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1000 ],
+      options: { browser: :remote, url: "http://#{ENV["SELENIUM_REMOTE_HOST"]}:#{ENV["SELENIUM_PORT"]}" }
+
+    # That browser is on another machine, so the test server must listen on the network and be addressed by IP.
+    Capybara.server_host = "0.0.0.0"
+    Capybara.always_include_port = true
+    setup { Capybara.app_host = "http://#{IPSocket.getaddress(Socket.gethostname)}" }
+  else
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1000 ]
+  end
+
+  # Sends a Chrome DevTools command. The local and the remote browser take it by different routes, and Capybara's
+  # own (private) method knows both.
+  def execute_cdp(command, **params)
+    page.driver.send(:execute_cdp, command, params)
+  end
 
   # Runs the block, then waits until the element matching css has been replaced by a Turbo Stream.
   def wait_for_rerender(css)

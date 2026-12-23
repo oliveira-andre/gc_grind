@@ -193,11 +193,10 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     end
 
     def on_a_phone
-      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
-        width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
+      execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
       yield
     ensure
-      page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+      execute_cdp("Emulation.clearDeviceMetricsOverride")
     end
 
     def show_save_error

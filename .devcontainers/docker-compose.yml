@@ -1,0 +1,57 @@
+name: gc_grind
+services:
+  db:
+    image: postgres:16
+    volumes:
+      - gc_grind_db_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gc_grind_development
+    # devcine publishes 5432 to the host. Not here: this Mac's own Postgres already
+    # listens on 5432, and web reaches db over the compose network.
+    healthcheck:
+      # -h asks over TCP. On the very first start Postgres runs a temporary socket-only server
+      # while it initialises, which must not count as ready.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  web:
+    build:
+      context: ..
+      dockerfile: .devcontainers/Dockerfile
+    # Prepares the database on every start, so plain `docker compose up` works too.
+    command: bash -c "rm -f tmp/pids/server.pid && bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    volumes:
+      - ../:/rails
+    ports:
+      - 3000:3000
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db
+      SELENIUM_REMOTE_HOST: selenium
+      SELENIUM_PORT: 4444
+      # One browser session per parallel test worker, and selenium allows 5 (SE_NODE_MAX_SESSIONS
+      # below). More workers than that stall waiting for a session until another worker exits.
+      PARALLEL_WORKERS: 5
+    depends_on:
+      db:
+        condition: service_healthy
+      selenium:
+        condition: service_started
+    stdin_open: true
+    tty: true
+  selenium:
+    image: selenium/standalone-chromium:latest
+    ports:
+      - "4444:4444"
+    shm_size: 2g
+    environment:
+      - SE_NODE_SESSION_TIMEOUT=300
+      - SE_NODE_OVERRIDE_MAX_SESSIONS=true
+      - SE_NODE_MAX_SESSIONS=5
+    volumes:
+      - /dev/shm:/dev/shm
+
+volumes:
+  gc_grind_db_data:
