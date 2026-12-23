@@ -1,0 +1,38 @@
+require "test_helper"
+
+class CatalogTest < ActiveSupport::TestCase
+  test "dungeons are split into daily and weekly, in sheet order" do
+    assert_equal %w[ tod calnat ], Catalog.dungeon_keys(:daily)
+    assert_equal %w[ ilusoes void_123 void_4 ], Catalog.dungeon_keys(:weekly)
+    assert_equal %w[ tod calnat ilusoes void_123 void_4 ], Catalog.dungeon_keys
+    assert_equal [ "TOD", "Calnat", "Ilusões", "Void 1/2/3", "Void 4" ], Catalog.dungeons.map(&:label)
+    assert_equal :weekly, Catalog.dungeon("void_4").period
+  end
+
+  test "fifteen pieces in the order of the props tab" do
+    assert_equal %w[ elmo cota calca luva bota capa arma diadema mascara asas facas escudo anel brinco piercing ],
+      Catalog.piece_keys
+    assert_equal "Máscara", Catalog.piece("mascara").label
+    assert_equal "Calça", Catalog.piece("calca").label
+  end
+
+  test "back attack does not exist on anel, brinco and piercing" do
+    assert_equal %w[ acerto_critico dano_critico ataque ataque_especial back_attack ], Catalog.prop_keys_for("elmo")
+    %w[ anel brinco piercing ].each do |key|
+      assert_equal %w[ acerto_critico dano_critico ataque ataque_especial ], Catalog.prop_keys_for(key)
+    end
+    assert_equal 72, Catalog.props_per_character
+  end
+
+  test "titles and tiers" do
+    assert_equal %w[ renak incubadora harkyon vazio_1 ], Catalog.title_keys
+    assert_equal %w[ falta lendario caos ], Catalog.tier_keys
+    assert_equal "Lendário", Catalog::TIERS.find { |tier| tier.key == "lendario" }.label
+  end
+
+  test "unknown keys are nil or empty, never an error" do
+    assert_nil Catalog.dungeon("void_9")
+    assert_nil Catalog.piece("cinto")
+    assert_equal [], Catalog.prop_keys_for("cinto")
+  end
+end

@@ -1,5 +1,6 @@
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
+abort "Tests must run in the test environment (got #{Rails.env}). Refusing to touch this database." unless Rails.env.test?
 require "rails/test_help"
 
 module ActiveSupport
