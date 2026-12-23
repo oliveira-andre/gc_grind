@@ -102,7 +102,14 @@ bin/rails test:all   # everything, system tests included (needs Chrome)
 bin/ci               # setup, style, security audits, tests without the system ones, seed check
 ```
 
-In the container (with the stack up):
+In the container (with the stack up), first create the test database, once per new volume. Starting
+the stack creates only the development one, and the test run does not create a missing database.
+
+```bash
+docker compose -f .devcontainers/docker-compose.yml exec -e RAILS_ENV=test web bin/rails db:prepare
+```
+
+Then run the tests:
 
 ```bash
 docker compose -f .devcontainers/docker-compose.yml exec web bin/rails test:all
