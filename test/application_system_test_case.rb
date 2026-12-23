@@ -1,17 +1,20 @@
 require "test_helper"
 require "capybara/selenium/driver"
 
-# Chrome 159 rejects the "*" origin that Capybara 3.40 passes when it resets a browser session, which errors
-# every system test on teardown. The same reset has already cleared the cookies, so skip just that call.
-module SkipRefusedStorageWipe
+# Chrome 159 rejects the "*" origin that Capybara 3.40 passes to Storage.clearDataForOrigin when it resets a
+# browser session. With the default options that call is the only thing clearing cookies between tests, so clear
+# them another way when it is refused. (It would also clear local storage, which the app does not use.)
+module ClearCookiesWhenStorageWipeIsRefused
   private
     def execute_cdp(command, params = {})
       super
     rescue Selenium::WebDriver::Error::InvalidArgumentError
       raise unless command == "Storage.clearDataForOrigin"
+
+      delete_all_cookies
     end
 end
-Capybara::Selenium::Driver::ChromeDriver.prepend(SkipRefusedStorageWipe)
+Capybara::Selenium::Driver::ChromeDriver.prepend(ClearCookiesWhenStorageWipeIsRefused)
 
 # Keeps Puma's start-up banner out of the test output.
 Capybara.server = :puma, { Silent: true }

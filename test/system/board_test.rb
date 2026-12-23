@@ -54,4 +54,11 @@ class BoardSystemTest < ApplicationSystemTestCase
     page.execute_script("document.dispatchEvent(new CustomEvent('turbo:fetch-request-error', { bubbles: true }))")
     assert_selector "#save-error", text: "Could not save"
   end
+
+  test "a failed request that could not have been a save shows no banner" do
+    page.execute_script(<<~JS)
+      document.dispatchEvent(new CustomEvent('turbo:fetch-request-error', { bubbles: true, detail: { request: { isSafe: true } } }))
+    JS
+    assert_no_selector "#save-error", wait: 0
+  end
 end
