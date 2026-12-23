@@ -232,7 +232,9 @@
   color: var(--text);
 }
 
+/* Isolated: the layer of the sticky column counts only inside this box. */
 .gear-scroll {
+  isolation: isolate;
   overflow-x: auto;
 }
 

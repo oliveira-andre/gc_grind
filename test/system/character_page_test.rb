@@ -146,17 +146,43 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
   end
 
   test "on a phone the grid scrolls sideways inside its own box and the page does not" do
-    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
-      width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
+    on_a_phone do
+      visit character_path(@ereb)
+      assert_selector ".gear-scroll"
+      page_overflow, grid_overflow = page.evaluate_script(<<~JS)
+        [ document.documentElement, document.querySelector(".gear-scroll") ].map((box) => box.scrollWidth - box.clientWidth)
+      JS
+      assert_equal 0, page_overflow
+      assert_operator grid_overflow, :>, 0
+    end
+  end
+
+  test "nothing in the grid covers the save-failure banner" do
     visit character_path(@ereb)
-    assert_selector ".gear-scroll"
-    page_overflow, grid_overflow = page.evaluate_script(<<~JS)
-      [ document.documentElement, document.querySelector(".gear-scroll") ].map((box) => box.scrollWidth - box.clientWidth)
+    assert_banner_on_top_of_the_grid
+  end
+
+  test "nothing in the grid covers the save-failure banner on a phone" do
+    on_a_phone do
+      visit character_path(@ereb)
+      assert_banner_on_top_of_the_grid
+    end
+  end
+
+  test "a focused option does not cover the save-failure banner" do
+    page.current_window.resize_to(1400, 400)
+    visit character_path(@ereb)
+    show_save_error
+    page.execute_script(<<~JS)
+      const option = document.querySelector(".option")
+      option.focus({ focusVisible: true })
+      const banner = document.querySelector("#save-error").getBoundingClientRect()
+      window.scrollBy(0, option.getBoundingClientRect().top - banner.top)
     JS
-    assert_equal 0, page_overflow
-    assert_operator grid_overflow, :>, 0
+    assert_selector ".option:focus-visible"
+    assert_banner_uncovered over: ".option:focus-visible"
   ensure
-    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    page.current_window.resize_to(1400, 1000)
   end
 
   private
@@ -164,6 +190,46 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
 
     def assert_ticked(*names)
       names.each { |name| assert_selector "button[title='#{name}'][aria-pressed=true]" }
+    end
+
+    def on_a_phone
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+        width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
+      yield
+    ensure
+      page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    end
+
+    def show_save_error
+      page.execute_script("document.dispatchEvent(new CustomEvent('turbo:fetch-request-error', { bubbles: true }))")
+      assert_selector "#save-error", text: "Could not save"
+    end
+
+    def assert_banner_on_top_of_the_grid
+      show_save_error
+      page.execute_script("document.querySelector('.gear-table tbody tr:nth-child(12)').scrollIntoView({ block: 'end' })")
+      assert_banner_uncovered over: ".gear-table tbody th"
+    end
+
+    # Looks at points all over the banner, both edges included. One of the elements matching over: must be behind it.
+    def assert_banner_uncovered(over:)
+      behind, covering = page.evaluate_script(<<~JS, over)
+        ((over) => {
+          const banner = document.querySelector("#save-error")
+          const { left, right, top, height } = banner.getBoundingClientRect()
+          const behind = new Set(), covering = new Set()
+          for (const y of [ 0.25, 0.5, 0.75 ].map((part) => top + height * part)) {
+            for (let x = left + 1; x < right + 9; x += 10) {
+              const stack = document.elementsFromPoint(Math.min(x, right - 1), y)
+              if (stack.some((element) => element.matches(over))) behind.add(over)
+              if (!banner.contains(stack[0])) covering.add(`${stack[0].tagName} ${stack[0].textContent.trim()}`)
+            }
+          }
+          return [ [ ...behind ], [ ...covering ] ]
+        })(arguments[0])
+      JS
+      assert_equal [ over ], behind, "nothing to cover the banner here, so this proves nothing"
+      assert_empty covering, "covers the banner"
     end
 
     def assert_bad_power_refused_and_renak_saved

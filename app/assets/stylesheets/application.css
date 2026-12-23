@@ -113,10 +113,10 @@ button:disabled {
   border-color: var(--text);
 }
 
-/* Stays on screen wherever the page is scrolled to, without moving anything on it. */
+/* Stays on screen wherever the page is scrolled to, without moving anything on it. Nothing else may reach its layer. */
 #save-error {
   position: fixed;
-  z-index: 1;
+  z-index: 100;
   right: 16px;
   bottom: 16px;
   left: 16px;
