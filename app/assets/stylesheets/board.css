@@ -49,6 +49,41 @@
   margin-left: auto;
 }
 
+/* One bar for a day, seven for a week, so the two are told apart before their labels are read. */
+.reset-daily,
+.reset-weekly {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reset-daily::before,
+.reset-weekly::before {
+  content: "";
+  width: 4px;
+  height: 14px;
+  background: repeating-linear-gradient(to right, currentColor 0 4px, transparent 4px 6px);
+}
+
+.reset-weekly::before {
+  width: 40px;
+}
+
+/* Above the label, where they take no width: the three buttons just fit beside each other on a phone. */
+@media (max-width: 600px) {
+  .reset-daily,
+  .reset-weekly {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .reset-daily::before,
+  .reset-weekly::before {
+    height: 6px;
+  }
+}
+
 /* Set apart behind a divider, so it is not hit by someone aiming at the other two. */
 .reset-all {
   margin-left: 16px;
@@ -135,37 +170,6 @@ button.danger:hover {
 .card-power {
   font-size: 16px;
   font-weight: 600;
-}
-
-.dungeons {
-  display: grid;
-  gap: 10px;
-}
-
-.dungeon-group + .dungeon-group {
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-}
-
-.dungeon-group h3 {
-  margin-bottom: 6px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.dungeon-group h3 span {
-  color: var(--muted);
-}
-
-/* Something still to run in this group: its count is worth a look. */
-.dungeon-group:has([aria-pressed="false"]) h3 span {
-  color: var(--text);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 
 /* Label and count on the left, what they mean on the right. */
