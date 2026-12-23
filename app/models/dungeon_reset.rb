@@ -10,7 +10,10 @@ class DungeonReset
     # One UPDATE statement, so every character is reset or none is.
     return Character.update_all(dungeons_done: []) if scope == "all"
 
-    Character.update_all([ <<~SQL.squish, Catalog.dungeon_keys(scope.to_sym) ])
+    keys = Catalog.dungeon_keys(scope.to_sym)
+    return Character.count if keys.empty? # NOT IN an empty list would clear every dungeon.
+
+    Character.update_all([ <<~SQL.squish, keys ])
       dungeons_done = ARRAY(SELECT done FROM unnest(dungeons_done) AS done WHERE done NOT IN (?))
     SQL
   end

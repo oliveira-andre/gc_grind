@@ -50,4 +50,11 @@ class DungeonResetTest < ActiveSupport::TestCase
     DungeonReset.run!("daily")
     assert_equal %w[ old_raid ], @uno.reload.dungeons_done
   end
+
+  test "a reset whose period has no dungeons changes nothing" do
+    stub_const(Catalog, :DUNGEONS, Catalog.dungeons(:weekly)) do
+      assert_equal 2, DungeonReset.run!("daily")
+    end
+    assert_equal [ Catalog.dungeon_keys, %w[ tod void_4 ] ], [ @ereb.reload.dungeons_done, @uno.reload.dungeons_done ]
+  end
 end
