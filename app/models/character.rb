@@ -1,12 +1,21 @@
 class Character < ApplicationRecord
+  POWER_K_RANGE = 0..99_999
+  FRAG_INFINITO_RANGE = 0..999_999
+
   has_many :pieces, dependent: :destroy
 
   scope :ordered, -> { order(:position) }
 
   validates :name, presence: true, uniqueness: true
   validates :position, numericality: { only_integer: true }
-  validates :power_k, numericality: { only_integer: true, in: 0..99_999 }
-  validates :frag_infinito, numericality: { only_integer: true, in: 0..999_999 }, allow_nil: true
+  validates :power_k, numericality: {
+    only_integer: true, in: POWER_K_RANGE,
+    message: "must be a whole number from #{POWER_K_RANGE.min} to #{POWER_K_RANGE.max}"
+  }
+  validates :frag_infinito, allow_nil: true, numericality: {
+    only_integer: true, in: FRAG_INFINITO_RANGE,
+    message: "must be empty or a whole number from #{FRAG_INFINITO_RANGE.min} to #{FRAG_INFINITO_RANGE.max}"
+  }
   validates :tier, inclusion: { in: Catalog.tier_keys }
 
   after_create :create_missing_pieces!

@@ -92,4 +92,22 @@ class CharacterTest < ActiveSupport::TestCase
     assert_equal iris, uno.next_character
     assert_nil iris.next_character
   end
+
+  test "a bad number gets one plain message, whatever is wrong with it" do
+    character = create_character(name: "MESSAGES", position: 99)
+
+    [ "", "abc", "12.5", "-5", "100000", "99999999999" ].each do |bad|
+      character.power_k = bad
+      assert_not character.valid?, bad.inspect
+      assert_equal [ "Power must be a whole number from 0 to 99999" ], character.errors.full_messages, bad.inspect
+    end
+    character.restore_attributes
+
+    [ "abc", "12.5", "-1", "1000000", "99999999999" ].each do |bad|
+      character.frag_infinito = bad
+      assert_not character.valid?, bad.inspect
+      assert_equal [ "Frag Infinito must be empty or a whole number from 0 to 999999" ],
+        character.errors.full_messages, bad.inspect
+    end
+  end
 end
