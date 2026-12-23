@@ -1,10 +1,18 @@
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 abort "Tests must run in the test environment (got #{Rails.env}). Refusing to touch this database." unless Rails.env.test?
+
+# DATABASE_URL can point the test environment at any database. This has to come before rails/test_help, which may
+# already rebuild the schema of the one it finds.
+database = ActiveRecord::Base.connection_db_config.database
+unless database.to_s.start_with?("gc_grind_test")
+  abort "Tests must run against a database named gc_grind_test* (got #{database.inspect}). Refusing to touch it."
+end
+
 require "rails/test_help"
 
 # The CI seed check (`db:seed:replant` in test) and `db:prepare` inside the dev container leave the 25 seeded
-# characters in the test database. Every run starts from an empty one. Safe: the guard above already ran.
+# characters in the test database. Every run starts from an empty one. Safe: the guards above already ran.
 Piece.delete_all
 Character.delete_all
 
