@@ -29,6 +29,13 @@ export default class extends Controller {
     }
   }
 
+  // The save got no answer, so the number must not stay on screen as if it were stored. One typed since then may stay:
+  // it is saved in its turn.
+  restore({ detail: { error, formSubmission } }) {
+    const { name, value, defaultValue } = this.fieldTarget
+    if (error && value === formSubmission.body.get(name)) this.fieldTarget.value = defaultValue
+  }
+
   // The answer to any save on the page re-renders this form. It must not touch a number being typed or the refusal.
   protect(event) {
     const { target, detail: { newElement } } = event

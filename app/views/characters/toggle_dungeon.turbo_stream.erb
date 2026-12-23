@@ -1,10 +1,11 @@
-<%= turbo_stream.replace dom_id(@character, :card) do %>
+<%# The board's card and the dungeons on the character's page; each page has one of them. Morphing keeps the buttons in
+    place, so focus and a click under way survive. %>
+<%= turbo_stream.replace dom_id(@character, :card), method: :morph do %>
   <%= render "characters/card", character: @character %>
 <% end %>
 <%= turbo_stream.replace "summary" do %>
   <%= render "characters/summary", summary: @summary %>
 <% end %>
-<%# The character's page. Morphing keeps the buttons in place, so focus and a click under way survive. %>
 <%= turbo_stream.replace dom_id(@character, :dungeons), method: :morph do %>
   <%= render "characters/dungeons", character: @character, id: dom_id(@character, :dungeons) %>
 <% end %>

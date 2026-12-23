@@ -65,7 +65,7 @@ button:hover {
   border-color: var(--text);
 }
 
-button:disabled {
+button[aria-disabled="true"] {
   cursor: progress;
 }
 

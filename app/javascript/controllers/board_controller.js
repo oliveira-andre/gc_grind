@@ -4,8 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [ "search", "onlyLeft", "card", "empty" ]
 
-  // A Turbo Stream replaces a ticked card with a fresh, visible one, which has to obey the current search.
-  cardTargetConnected() {
+  // Something may have been typed before this controller was ready.
+  connect() {
     this.filter()
   }
 
@@ -18,6 +18,12 @@ export default class extends Controller {
       card.hidden = !matches || (onlyLeft && Number(card.dataset.left) === 0)
     })
     this.emptyTarget.hidden = this.cardTargets.some((card) => !card.hidden)
+  }
+
+  // A tick re-renders its card. That neither shows a hidden card nor hides a visible one, not even one that no longer
+  // matches: another card would move under the pointer. It goes the next time the search or the filter is used.
+  keepHidden(event) {
+    if (event.target === event.currentTarget && event.detail.attributeName === "hidden") event.preventDefault()
   }
 
   clear() {

@@ -12,7 +12,8 @@
      ].each do |attribute, range, message, unit| %>
     <%= form_with model: character, class: "field number-field", html: { novalidate: true },
                   data: { controller: "autosave",
-                          action: "submit->autosave#check turbo:before-morph-element->autosave#protect" } do |form| %>
+                          action: "submit->autosave#check turbo:submit-end->autosave#restore " \
+                                  "turbo:before-morph-element->autosave#protect" } do |form| %>
       <%= form.label attribute, class: "field-label" %>
       <div class="number">
         <%= form.number_field attribute, min: range.min, max: range.max, step: 1, required: attribute == :power_k,

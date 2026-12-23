@@ -1,7 +1,8 @@
 <%# locals: (character:) -%>
 <% missing_pieces = character.missing_pieces %>
 <%= tag.article id: dom_id(character, :card), class: "card",
-                data: { board_target: "card", name: character.name.downcase, left: character.dungeons_left } do %>
+                data: { board_target: "card", name: character.name.downcase, left: character.dungeons_left,
+                        action: "turbo:before-morph-attribute->board#keepHidden" } do %>
   <header class="card-header">
     <h2><%= link_to character.name, character_path(character) %></h2>
     <p class="card-power"><%= character.power_label %></p>
