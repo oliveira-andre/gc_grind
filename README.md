@@ -87,10 +87,13 @@ board), then run:
 bin/rails db:seed
 ```
 
+The end matters: a character's position on the board is its place in the file, and no two characters
+can share one, so an entry added in the middle is refused ("Position has already been taken").
+
 `name` and `owned` are required (`owned: []` for no gear). Keys must be spelled exactly as in
-`app/models/catalog.rb`. Seeding only creates characters whose name does not exist yet; it never
-changes one that does, so editing an existing entry has no effect (and renaming one adds a second
-character).
+`app/models/catalog.rb`; seeding stops at a new character with an unknown one and names it. Seeding
+only creates characters whose name does not exist yet; it never changes one that does, so editing an
+existing entry has no effect (and renaming one is refused, because its position is taken).
 
 In the container, prefix the commands above with
 `docker compose -f .devcontainers/docker-compose.yml exec web`.
@@ -101,6 +104,9 @@ In the container, prefix the commands above with
 bin/rails test:all   # everything, system tests included (needs Chrome)
 bin/ci               # setup, style, security audits, tests without the system ones, seed check
 ```
+
+`bin/ci` currently ends red: its Brakeman step fails on a warning about the Ruby version, which is
+still to be decided on.
 
 In the container (with the stack up), first create the test database, once per new volume. Starting
 the stack creates only the development one, and the test run does not create a missing database.
@@ -119,15 +125,37 @@ There the browser runs in the `selenium` service. It allows 5 browser sessions a
 compose file caps the test workers at 5 (`PARALLEL_WORKERS`). Raise both together.
 
 `bin/rails test` always runs in the test environment, against the test database, so it does not
-touch your progress. The test helper also refuses to run in any other environment.
+touch your progress. The test helper also refuses to run in any other environment, or against a
+database whose name does not start with `gc_grind_test`.
+
+## Backing up
+
+The database is the only copy of your progress. To save a copy of it by hand, on the Mac:
+
+```bash
+pg_dump gc_grind_development > ~/gc_grind_backup.sql
+```
+
+For the container's database, with the stack up:
+
+```bash
+docker compose -f .devcontainers/docker-compose.yml exec -T db pg_dump -U postgres gc_grind_development > ~/gc_grind_backup.sql
+```
 
 ## Commands that erase progress
 
-The database is the only copy of your progress. Do not run these on real data:
+Any `db:` task other than `db:prepare`, `db:migrate` and `db:seed` can erase progress. Do not run
+these on real data:
 
 ```bash
 bin/rails db:reset
 bin/rails db:drop
+bin/rails db:setup
+bin/rails db:schema:load
+bin/rails db:purge
+bin/rails db:rollback          # there is one migration, so undoing it drops every table
+bin/rails db:migrate:redo      # the same
+bin/rails db:migrate:reset
 bin/rails db:seed:replant
 bin/setup --reset
 docker compose -f .devcontainers/docker-compose.yml down -v   # deletes the container's database
