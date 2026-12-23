@@ -29,3 +29,9 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      character:
+        power_k: "Power"
+        frag_infinito: "Frag Infinito"
+        tier: "Lendário/Caos"

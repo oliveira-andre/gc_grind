@@ -3,6 +3,11 @@ require_relative "../config/environment"
 abort "Tests must run in the test environment (got #{Rails.env}). Refusing to touch this database." unless Rails.env.test?
 require "rails/test_help"
 
+# The CI seed check (`db:seed:replant` in test) and `db:prepare` inside the dev container leave the 25 seeded
+# characters in the test database. Every run starts from an empty one. Safe: the guard above already ran.
+Piece.delete_all
+Character.delete_all
+
 module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers
@@ -11,6 +16,18 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    def create_character(name: "EREB", position: 1, **attributes)
+      Character.create!(name:, position:, **attributes)
+    end
+
+    def own(character, kinds)
+      character.pieces.where(kind: kinds).update_all(owned: true)
+      character.pieces.reset
+    end
+
+    def set_props(character, kind, props)
+      character.pieces.find_by!(kind:).update!(props:)
+      character.pieces.reset
+    end
   end
 end
