@@ -51,6 +51,30 @@ progress.
 
 Do not run both at the same time: both use port 3000 and the same `tmp/` folder.
 
+## On a phone
+
+Both screens are laid out for a phone: one column, nothing scrolls sideways (the gear grid scrolls
+inside its own box), and everything to tap is at least 44px tall. The browser tests check this at
+390px and 320px wide.
+
+The server only answers on this machine. To open the app from a phone on the same Wi-Fi, start it
+with `bin/rails server -b 0.0.0.0` and open `http://<this Mac's IP address>:3000` on the phone. There
+is no login, so anyone on that network could then change or reset your progress. The phone's browser
+has to be a recent one (`allow_browser versions: :modern` turns older ones away).
+
+## The look
+
+`DESIGN.md` is the design reference: a dark canvas ruled into cells by hairlines, white headlines,
+small mono labels, and violet as the only colour. Its tokens are the variables at the top of
+`app/assets/stylesheets/application.css`. Where it is silent the app adds its own, marked there:
+the bright violet used for "done" (the reference only describes a violet texture), a red for errors
+and Reset all, and 44px controls on touch screens instead of its 38px.
+
+The fonts in `app/assets/fonts` are the open faces the reference names: Inter and Inter Tight
+(© The Inter Project Authors) and JetBrains Mono (© The JetBrains Mono Project Authors), each under
+the SIL Open Font License 1.1 (<https://openfontlicense.org>). They are the Latin variable files
+from Fontsource, served by the app itself, so nothing is fetched from another site.
+
 ## Resets
 
 Each reset applies to every character and only marks dungeons as not done. Power, gear, props,

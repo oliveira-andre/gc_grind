@@ -435,6 +435,22 @@ Builder's calls made while building and reviewing. Each is cheap to change.
   button's tooltip and spoken name, and the question each one asks still
   names what it clears. Reset all stays red, last and apart. A reset whose
   group has no dungeons changes nothing.
+- **The look follows `DESIGN.md`**, which the player added after the first
+  use: canvas `#16171d`, hairline rules instead of floating cards (the
+  board and a character's page are ruled grids of cells), white headlines
+  in Inter Tight, Inter for everything else, small uppercase mono labels,
+  8px corners, 38px controls. Readings where it says nothing about an app
+  like this one: violet is the one colour and means done (a violet ring and
+  tick on a done chip, a violet tick in the gear grid, the props bar); an
+  empty white box is what is still missing; Lendário/Caos is drawn as its
+  tabs. Kept from before although it is not in the reference: red for
+  errors and Reset all, 44px controls on touch screens, and 14px controls
+  so that three weekly chips fit one cell.
+- **GC Grind is centred** in the top bar on both screens, and the app is
+  checked on a phone: at 390px and 320px wide neither screen scrolls
+  sideways and everything to tap is at least 44px tall. "Using it from
+  another device" stays outside what the app sets up; the README says how
+  to reach it from a phone.
 - **Infinite Cycle** was added by the player after the first use, as a second
   tick in the Infinito row. It is not in the sheet, so it starts as "no" for
   everyone. It and 3+ do not depend on each other: either, both or neither

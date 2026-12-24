@@ -51,7 +51,7 @@ class BoardSystemTest < ApplicationSystemTestCase
     fill_in "Search character", with: "ere"
     within("##{dom_id(@ereb, :card)}") { click_button "TOD" }
     assert_selector "##{dom_id(@ereb, :card)} button[aria-pressed=true]", text: "TOD"
-    assert_selector "##{dom_id(@ereb, :card)} [data-period=daily]", text: "0 left"
+    assert_selector "##{dom_id(@ereb, :card)} [data-period=daily]", text: /0 left/i
     assert_field "Search character", with: "ere"
     assert_selector "[data-board-target=card]", count: 1
     assert @ereb.reload.dungeon_done?("tod")
@@ -79,7 +79,7 @@ class BoardSystemTest < ApplicationSystemTestCase
     visit root_path
     check "With dungeons left"
     within(card(@ereb)) { click_button "TOD" }
-    assert_selector "#{card(@ereb)} [data-period=daily]", text: "0 left"
+    assert_selector "#{card(@ereb)} [data-period=daily]", text: /0 left/i
     assert_selector "[data-board-target=card]", count: 2
     uncheck "With dungeons left"
     check "With dungeons left"

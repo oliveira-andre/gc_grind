@@ -1,11 +1,13 @@
-/* The board: what its top bar holds, account summary, one card per character. */
+/* The board: what its top bar holds, the account summary, and one ruled cell per character. */
 
-/* Search and filter: left of the title in a wide window, a line of their own on a phone. */
+/* Search and filter: left of the title in a wide window, a line of their own on a phone. On a small phone the
+   filter drops below the search instead of squeezing it. */
 .filters {
   display: flex;
   flex: 1 1 320px;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px 16px;
   min-width: 0;
 }
 
@@ -19,25 +21,51 @@
   }
 }
 
+/* The design's search button, as a field: dark fill, quiet label, a magnifier on the left. */
 .search {
-  flex: 1 1 140px;
-  max-width: 260px;
+  flex: 1 1 180px;
+  max-width: 280px;
   min-width: 0;
   min-height: var(--control-height);
-  padding: 0 10px;
-  border: 1px solid var(--control-border);
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--hairline);
   border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 16px; /* Anything smaller makes phones zoom in on focus. */
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2398989f' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") 12px center / 16px no-repeat;
+  color: var(--ink);
+  font: 400 14px/1 var(--font-ui);
+}
+
+/* The placeholder stays small where the typed text has to be 16px, so it is not cut off beside the filter. */
+.search::placeholder {
+  color: var(--ink-subtle);
+  font-size: 14px;
+}
+
+.search:hover {
+  border-color: var(--ink-subtle);
+}
+
+/* Anything smaller than 16px makes phones zoom in on focus. */
+@media (pointer: coarse), (max-width: 640px) {
+  .search {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .search {
+    max-width: none;
+  }
 }
 
 .only-left {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: var(--control-height);
+  color: var(--ink-soft);
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -45,7 +73,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--done);
+  accent-color: var(--violet-bright);
 }
 
 /* At the far end of the bar, away from search and filter. */
@@ -61,71 +89,121 @@
 .reset {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 600;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--control-height);
+  padding: 0 12px;
 }
 
 .reset-icon {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   fill: currentColor;
 }
 
-/* Set apart behind a divider, so it is not hit by someone aiming at the other two. */
+/* Set apart behind a rule, so it is not hit by someone aiming at the other two. */
 .reset-all {
-  margin-left: 16px;
-  padding-left: 24px;
-  border-left: 1px solid var(--control-border);
+  margin-left: 8px;
+  padding-left: 16px;
+  border-left: 1px solid var(--hairline);
 }
 
+/* The one control that is not white or violet: it clears every dungeon. */
 button.danger {
-  border-color: var(--danger);
+  padding: 0;
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--hairline));
   color: var(--danger);
 }
 
 button.danger:hover {
-  background: var(--danger);
-  color: var(--background);
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 16%, var(--canvas));
 }
 
-.no-match {
-  color: var(--muted);
-}
-
+/* The account, as a strip of ruled cells: a number in the headline face over its label. */
 #summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-inline: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+#summary p {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
-  margin: 10px 0 14px;
-  color: var(--muted);
+  flex-direction: column-reverse;
+  gap: 8px;
+  padding: 20px var(--pad);
+}
+
+#summary p + p {
+  border-left: 1px solid var(--hairline);
 }
 
 #summary strong {
-  margin-left: 4px;
-  color: var(--text);
-  font-size: 18px;
+  color: var(--ink);
+  font: 500 32px/1 var(--font-display);
+  letter-spacing: -0.8px;
 }
 
+@media (max-width: 640px) {
+  #summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-inline: 0;
+  }
+
+  #summary p {
+    padding-block: 16px;
+  }
+
+  #summary p:nth-child(odd) {
+    border-left: 0;
+  }
+
+  #summary p:nth-child(n + 3) {
+    border-top: 1px solid var(--hairline);
+  }
+
+  #summary strong {
+    font-size: 26px;
+  }
+}
+
+.no-match {
+  padding: 48px var(--pad);
+  color: var(--ink-muted);
+  font-size: 16px;
+  text-align: center;
+}
+
+/* Cells that share their rules: each draws its right and bottom one, the frame draws the left, the summary the top. */
 .board {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  border-left: 1px solid var(--hairline);
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  gap: 16px;
+  padding: var(--pad);
 }
 
 /* The card's own display would otherwise win over the hidden attribute. */
 .card[hidden] {
   display: none;
+}
+
+@media (max-width: 640px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+    border-left: 0;
+  }
+
+  .card {
+    border-right: 0;
+  }
 }
 
 .card-header {
@@ -138,8 +216,8 @@ button.danger:hover {
 .card-header h2 {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 18px;
-  line-height: 1.2;
+  font-size: 24px;
+  line-height: 28px;
 }
 
 /* As tall as any other control, so the name is easy to hit; the margin keeps that height from taking up room. */
@@ -147,84 +225,85 @@ button.danger:hover {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height);
-  margin: -10px 0;
+  margin: calc((28px - var(--control-height)) / 2) 0;
   color: inherit;
   text-decoration: none;
 }
 
 .card-header a:hover {
-  text-decoration: underline;
+  color: var(--ink-soft);
 }
 
 /* A chevron marks the name, and the button below, as ways into the character's page. */
 .card-header a::after,
 .card-open::after {
   margin-left: 6px;
-  color: var(--muted);
+  color: var(--ink-muted);
   content: "›";
   content: "›" / "";
 }
 
-/* Pushed to the bottom, so the buttons of a row of cards line up whatever their height. */
+.card-power {
+  color: var(--ink);
+  font: 500 18px/28px var(--font-display);
+}
+
+/* Label and count on the left, what they mean on the right. */
+.card-progress {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) 1fr;
+  align-items: baseline;
+  gap: 8px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.card-progress .card-missing {
+  color: var(--ink-soft);
+}
+
+.card-progress .card-complete {
+  color: var(--ink-muted);
+}
+
+.card-progress progress {
+  align-self: center;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--hairline);
+}
+
+.card-progress progress::-webkit-progress-bar {
+  background: var(--hairline);
+}
+
+.card-progress progress::-webkit-progress-value {
+  background: var(--violet-texture);
+}
+
+.card-progress progress::-moz-progress-bar {
+  background: var(--violet-texture);
+}
+
+/* The design's outlined button. Pushed to the bottom, so the buttons of a row of cells line up whatever their height. */
 .card-open {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: var(--control-height);
   margin-top: auto;
-  padding: 0 12px;
-  border: 1px solid var(--control-border);
+  padding: 0 16px;
+  border: 1px solid var(--hairline);
   border-radius: var(--radius);
-  color: var(--text);
+  color: var(--ink);
+  font-weight: 500;
   text-decoration: none;
 }
 
 .card-open:hover {
-  border-color: var(--text);
-}
-
-.card-power {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-/* Label and count on the left, what they mean on the right. */
-.card-progress {
-  display: grid;
-  grid-template-columns: minmax(90px, auto) 1fr;
-  gap: 4px 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-}
-
-.card-progress strong {
-  color: var(--text);
-}
-
-.card-progress .card-missing {
-  color: var(--missing);
-}
-
-.card-progress progress {
-  align-self: center;
-  width: 100%;
-  height: 6px;
-  border: 0;
-  border-radius: 3px;
-  overflow: hidden;
-  appearance: none;
-  background: var(--border);
-}
-
-.card-progress progress::-webkit-progress-bar {
-  background: var(--border);
-}
-
-.card-progress progress::-webkit-progress-value {
-  background: var(--done);
-}
-
-.card-progress progress::-moz-progress-bar {
-  background: var(--done);
+  border-color: var(--ink-subtle);
 }
