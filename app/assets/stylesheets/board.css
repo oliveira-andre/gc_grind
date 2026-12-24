@@ -49,39 +49,19 @@
   margin-left: auto;
 }
 
-/* One bar for a day, seven for a week, so the two are told apart before their labels are read. */
-.reset-daily,
-.reset-weekly {
+/* The same icon on all three; "1d" and "1w" beside it say how long the dungeons it clears last. */
+.reset {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  font-weight: 600;
 }
 
-.reset-daily::before,
-.reset-weekly::before {
-  content: "";
-  width: 4px;
-  height: 14px;
-  background: repeating-linear-gradient(to right, currentColor 0 4px, transparent 4px 6px);
-}
-
-.reset-weekly::before {
-  width: 40px;
-}
-
-/* Above the label, where they take no width: the three buttons just fit beside each other on a phone. */
-@media (max-width: 600px) {
-  .reset-daily,
-  .reset-weekly {
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-  }
-
-  .reset-daily::before,
-  .reset-weekly::before {
-    height: 6px;
-  }
+.reset-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 /* Set apart behind a divider, so it is not hit by someone aiming at the other two. */

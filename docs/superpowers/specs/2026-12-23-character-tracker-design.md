@@ -424,8 +424,11 @@ Builder's calls made while building and reviewing. Each is cheap to change.
 - **The "Could not save" banner** appears only when a save got no answer,
   not when a page failed to load. A reply that says the server broke shows
   the error page instead, so nothing reads as saved.
-- **Reset daily and Reset weekly** carry a small mark (one bar, seven bars)
-  so they are not twins. Reset all stays red, last and apart. A reset whose
+- **The reset buttons** show the player's chosen icon (two arrows in a
+  circle) instead of words: the icon and "1d" for Reset daily, the icon and
+  "1w" for Reset weekly, the icon alone for Reset all. The full name is each
+  button's tooltip and spoken name, and the question each one asks still
+  names what it clears. Reset all stays red, last and apart. A reset whose
   group has no dungeons changes nothing.
 - **Seed file.** An unknown key or a position already taken stops the seed
   run with a message that names the character. New characters go at the end

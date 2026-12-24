@@ -1,4 +1,11 @@
 module ResetsHelper
+  RESET_SPANS = { "daily" => "1d", "weekly" => "1w" }.freeze
+
+  # What a reset button shows beside its icon: how long the dungeons it clears last. Nothing for "all".
+  def reset_span(scope)
+    RESET_SPANS[scope.to_s]
+  end
+
   def reset_confirmation(scope, count)
     everyone = "for all #{count} characters?"
 

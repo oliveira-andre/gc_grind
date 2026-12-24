@@ -1,9 +1,13 @@
 <% count = Character.count %>
 <div class="resets">
   <% DungeonReset::SCOPES.each do |scope| %>
-    <%= button_to "Reset #{scope}", resets_path(scope: scope),
-                  class: (scope == "all" ? "danger" : "reset-#{scope}"),
+    <%# The icon says "reset" and the span beside it says what; the full name is the tooltip and the spoken name. %>
+    <% name = "Reset #{scope}" %>
+    <%= button_to resets_path(scope: scope),
+                  class: [ "reset", ("danger" if scope == "all") ], title: name, aria: { label: name },
                   form_class: [ "button_to", ("reset-all" if scope == "all") ],
-                  form: { data: { turbo_confirm: reset_confirmation(scope, count) } } %>
+                  form: { data: { turbo_confirm: reset_confirmation(scope, count) } } do %>
+      <%= render "characters/reset_icon" %><%= reset_span(scope) %>
+    <% end %>
   <% end %>
 </div>

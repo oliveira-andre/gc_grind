@@ -56,11 +56,14 @@ Do not run both at the same time: both use port 3000 and the same `tmp/` folder.
 Each reset applies to every character and only marks dungeons as not done. Power, gear, props,
 titles and everything else stay as they are. There is no undo.
 
-| Button       | Clears             |
-|--------------|--------------------|
-| Reset daily  | TOD, Calnat        |
-| Reset weekly | Ilusões, Void 1/2/3, Void 4 |
-| Reset all    | all of the above   |
+| Button       | Looks like        | Clears             |
+|--------------|-------------------|--------------------|
+| Reset daily  | the icon and `1d` | TOD, Calnat        |
+| Reset weekly | the icon and `1w` | Ilusões, Void 1/2/3, Void 4 |
+| Reset all    | the icon, in red  | all of the above   |
+
+The icon comes from Font Awesome Free (CC BY 4.0); its licence notice travels inside
+`app/views/characters/_reset_icon.html.erb`.
 
 ## Changing the lists
 

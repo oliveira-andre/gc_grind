@@ -30,13 +30,17 @@ class ResetsControllerTest < ActionDispatch::IntegrationTest
 
   test "the board has the three buttons, each asking first and naming what it clears" do
     get root_path
-    { "daily" => [ "Reset daily", "Reset the daily dungeons (TOD, Calnat) for all 2 characters? " \
-                                   "Weekly dungeons, power, gear and props are not affected." ],
-      "weekly" => [ "Reset weekly", "Reset the weekly dungeons (Ilusões, Void 1/2/3, Void 4) for all 2 characters? " \
-                                     "Daily dungeons, power, gear and props are not affected." ],
-      "all" => [ "Reset all", "Reset all daily and weekly dungeons for all 2 characters? " \
-                               "Power, gear and props are not affected." ] }.each do |scope, (label, question)|
-      assert_select "form[action=?][data-turbo-confirm=?] button", resets_path(scope: scope), question, text: label
+    { "daily" => [ "Reset daily", "1d", "Reset the daily dungeons (TOD, Calnat) for all 2 characters? " \
+                                         "Weekly dungeons, power, gear and props are not affected." ],
+      "weekly" => [ "Reset weekly", "1w", "Reset the weekly dungeons (Ilusões, Void 1/2/3, Void 4) for all 2 characters? " \
+                                           "Daily dungeons, power, gear and props are not affected." ],
+      "all" => [ "Reset all", "", "Reset all daily and weekly dungeons for all 2 characters? " \
+                                   "Power, gear and props are not affected." ] }.each do |scope, (name, shown, question)|
+      assert_select "form[action=?][data-turbo-confirm=?] button[aria-label=?][title=?]",
+                    resets_path(scope: scope), question, name, name do |buttons|
+        assert_select "svg[aria-hidden=true]", 1, "#{name} shows the reset icon"
+        assert_equal shown, buttons.first.text.strip, "#{name} shows its span beside the icon"
+      end
     end
   end
 end
