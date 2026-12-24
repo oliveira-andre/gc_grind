@@ -167,6 +167,33 @@ button.danger:hover {
   text-decoration: underline;
 }
 
+/* A chevron marks the name, and the button below, as ways into the character's page. */
+.card-header a::after,
+.card-open::after {
+  margin-left: 6px;
+  color: var(--muted);
+  content: "›";
+  content: "›" / "";
+}
+
+/* Pushed to the bottom, so the buttons of a row of cards line up whatever their height. */
+.card-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  margin-top: auto;
+  padding: 0 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.card-open:hover {
+  border-color: var(--text);
+}
+
 .card-power {
   font-size: 16px;
   font-weight: 600;

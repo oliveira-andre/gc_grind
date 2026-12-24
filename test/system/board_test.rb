@@ -8,6 +8,14 @@ class BoardSystemTest < ApplicationSystemTestCase
     visit root_path
   end
 
+  test "a card's button opens that character's page, where gear and props are ticked" do
+    within("##{dom_id(@mari, :card)}") { click_link "Edit gear, props and power" }
+    assert_selector "h1", text: "MARI"
+    click_button "Elmo: Ataque"
+    assert_selector "button[title='Elmo: Ataque'][aria-pressed=true]"
+    assert_equal %w[ ataque ], @mari.pieces.find_by!(kind: "elmo").reload.props
+  end
+
   test "typing part of a name narrows the cards, ignoring case and stray spaces" do
     fill_in "Search character", with: "  eRe "
     assert_selector "[data-board-target=card]", count: 1

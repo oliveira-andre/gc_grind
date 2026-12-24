@@ -146,8 +146,10 @@ Daily left 44/50  ·  Weekly left 65/75  ·  Props 242/1800  ·  Pieces at 100% 
   else on the page moves.
 - Daily and weekly dungeons are shown as two separate groups, so it is
   obvious which button clears which.
-- Everything else on a card is read-only. Clicking the character's name
-  opens that character's page.
+- Everything else on a card is read-only. Clicking the character's name, or
+  the card's **Edit gear, props and power** button, opens that character's
+  page. (The button was added after the first use: the name alone did not
+  look like a way in, so the gear and props grid went unfound.)
 - **Search** filters the cards as the player types: any part of the name,
   upper or lower case. An empty result says so. Clearing the box brings
   every card back.

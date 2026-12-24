@@ -21,4 +21,8 @@
     <p>Props <strong><%= character.props_count %>/<%= character.props_total %></strong></p>
     <%= tag.progress value: character.props_count, max: character.props_total, "aria-label": "Props" %>
   </div>
+
+  <%# The name alone does not look like a way in, so the card says where the editing happens. %>
+  <%= link_to "Edit gear, props and power", character_path(character), class: "card-open",
+              aria: { label: "Edit gear, props and power: #{character.name}" } %>
 <% end %>
