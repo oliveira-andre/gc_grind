@@ -159,10 +159,14 @@ Daily left 44/50  ·  Weekly left 65/75  ·  Props 242/1800  ·  Pieces at 100% 
 
 ### A character's page
 
-Where everything about one character is edited.
+Where everything about one character is edited. The title **GC Grind** sits
+at the top left, where it is on the board, and clicking it goes back to the
+board. (At first a **Board** button on the right did this; the player asked
+for the title instead.)
 
 ```
-< UNO                         EREB                          IRIS >     [ Board ]
+GC Grind
+< UNO                         EREB                          IRIS >
 
 Power  [ 750 ] K
 

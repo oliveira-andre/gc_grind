@@ -2,8 +2,8 @@
 
 .character-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
-  grid-template-areas: "previous name next board";
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "previous name next";
   align-items: center;
   gap: 8px 16px;
   max-width: 1100px;
@@ -61,18 +61,6 @@
 .next::after {
   content: "›";
   content: "›" / "";
-}
-
-.character-header .board-link {
-  grid-area: board;
-  padding: 0 12px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius);
-  color: var(--text);
-}
-
-.character-header .board-link:hover {
-  border-color: var(--text);
 }
 
 .character-page {
@@ -348,16 +336,8 @@
   .character-header {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
-      "name board"
+      "name name"
       "previous next";
-  }
-
-  .character-header h1 {
-    text-align: left;
-  }
-
-  .character-header .board-link {
-    justify-self: end;
   }
 
   .field {

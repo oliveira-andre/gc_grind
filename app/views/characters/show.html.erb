@@ -2,6 +2,11 @@
 <% previous_character = @character.previous_character %>
 <% next_character = @character.next_character %>
 
+<%# The same bar as on the board, so the title sits in the same place: here it is the way back. %>
+<header class="top-bar">
+  <p class="site-title"><%= link_to "GC Grind", root_path %></p>
+</header>
+
 <header class="character-header">
   <h1><%= @character.name %></h1>
   <% if previous_character %>
@@ -10,7 +15,6 @@
   <% if next_character %>
     <%= link_to next_character.name, character_path(next_character), class: "neighbour next", rel: "next" %>
   <% end %>
-  <%= link_to "Board", root_path, class: "board-link" %>
 </header>
 
 <div class="character-page">

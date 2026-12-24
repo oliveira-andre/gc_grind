@@ -1,16 +1,4 @@
-/* The board: top bar, account summary, one card per character. */
-
-.top-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-
-.top-bar h1 {
-  font-size: 20px;
-  line-height: var(--control-height);
-}
+/* The board: what its top bar holds, account summary, one card per character. */
 
 .search {
   flex: 0 1 260px;

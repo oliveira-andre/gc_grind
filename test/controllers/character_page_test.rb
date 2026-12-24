@@ -11,13 +11,13 @@ class CharacterPageTest < ActionDispatch::IntegrationTest
 
   def save(attributes) = patch(character_path(@ereb), params: { character: attributes }, as: :turbo_stream)
 
-  test "the page shows the character, its neighbours and the way back" do
+  test "the page shows the character, its neighbours and the title that leads back to the board" do
     get character_path(@uno)
     assert_response :success
     assert_select "h1", text: "UNO"
     assert_select "a[href=?]", character_path(@ereb), text: /EREB/
     assert_select "a[href=?]", character_path(@iris), text: /IRIS/
-    assert_select "a[href=?]", root_path, text: "Board"
+    assert_select "header a[href=?]", root_path, text: "GC Grind"
     assert_select "##{dom_id(@uno, :dungeons)} [data-period=daily] button", 2
     assert_select "##{dom_id(@uno, :details)}"
   end

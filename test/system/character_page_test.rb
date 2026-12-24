@@ -14,7 +14,7 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     assert_selector "h1", text: "EREB"
     click_link "UNO"
     assert_selector "h1", text: "UNO"
-    click_link "Board"
+    click_link "GC Grind"
     assert_selector "[data-board-target=card]", count: 2
   end
 
@@ -35,7 +35,7 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
 
   test "going back to a character's page shows what was ticked on the board" do
     visit character_path(@ereb)
-    click_link "Board"
+    click_link "GC Grind"
     within("##{dom_id(@ereb, :card)}") do
       click_button "TOD"
       assert_selector "button[aria-pressed=true]", text: "TOD"
@@ -63,7 +63,7 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
       find("h1").click
     end
     assert_equal 800, @ereb.reload.power_k
-    click_link "Board"
+    click_link "GC Grind"
     assert_selector "##{dom_id(@ereb, :card)}", text: "800K"
   end
 
@@ -189,7 +189,7 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     click_button "Elmo: Ataque"
     assert_selector "button[title='Elmo: Ataque'][aria-pressed=true]"
     assert_selector "##{dom_id(@ereb, :gear)}", text: "1/72"
-    click_link "Board"
+    click_link "GC Grind"
     assert_selector "##{dom_id(@ereb, :card)}", text: "1/15"
     assert_selector "##{dom_id(@ereb, :card)}", text: "1/72"
   end
