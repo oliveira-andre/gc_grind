@@ -50,6 +50,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     execute_cdp("Network.setBlockedURLs", urls: [])
   end
 
+  # Runs the block in a window the size of a phone held upright, with a finger for a pointer.
+  def on_a_phone(width: 390, height: 844)
+    execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: true)
+    execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true)
+    yield
+  ensure
+    execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+    execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   # Runs the block, then waits until the element matching css has been replaced by a Turbo Stream.
   def wait_for_rerender(css)
     page.execute_script("document.querySelector(arguments[0]).dataset.stale = '1'", css)

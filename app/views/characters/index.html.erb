@@ -1,13 +1,15 @@
 <div data-controller="board">
   <header class="top-bar">
     <h1>GC Grind</h1>
-    <input type="search" class="search" placeholder="Search character" aria-label="Search character" autocomplete="off"
-           data-board-target="search"
-           data-action="input->board#filter change->board#filter search->board#filter keydown.esc->board#clear">
-    <label class="only-left">
-      <input type="checkbox" autocomplete="off" data-board-target="onlyLeft" data-action="change->board#filter">
-      With dungeons left
-    </label>
+    <div class="filters">
+      <input type="search" class="search" placeholder="Search character" aria-label="Search character" autocomplete="off"
+             data-board-target="search"
+             data-action="input->board#filter change->board#filter search->board#filter keydown.esc->board#clear">
+      <label class="only-left">
+        <input type="checkbox" autocomplete="off" data-board-target="onlyLeft" data-action="change->board#filter">
+        With dungeons left
+      </label>
+    </div>
     <%= render "characters/resets" %>
   </header>
 

@@ -167,7 +167,8 @@ button[aria-disabled="true"] {
   background: var(--surface);
 }
 
-/* The bar at the top of every screen. The title is the board's heading, and on a character's page the way back. */
+/* The bar at the top of every screen. The title is the board's heading, and on a character's page the way back.
+   It sits in the middle: on a line of its own in a narrow window, between the two groups of controls in a wide one. */
 .top-bar {
   display: flex;
   flex-wrap: wrap;
@@ -177,12 +178,32 @@ button[aria-disabled="true"] {
 
 .top-bar h1,
 .site-title {
+  flex-basis: 100%;
   font-size: 20px;
   font-weight: 700;
   line-height: var(--control-height);
+  text-align: center;
 }
 
+@media (min-width: 1000px) {
+  .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .top-bar > * {
+    grid-row: 1;
+  }
+
+  .top-bar h1,
+  .site-title {
+    grid-column: 2;
+  }
+}
+
+/* A box as tall as the bar's line, not just the letters, so a finger can hit it. */
 .site-title a {
+  display: inline-block;
   color: inherit;
   text-decoration: none;
 }

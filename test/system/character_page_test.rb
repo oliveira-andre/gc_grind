@@ -267,13 +267,6 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
       names.each { |name| assert_selector "button[title='#{name}'][aria-pressed=true]" }
     end
 
-    def on_a_phone
-      execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
-      yield
-    ensure
-      execute_cdp("Emulation.clearDeviceMetricsOverride")
-    end
-
     def show_save_error
       page.execute_script("document.dispatchEvent(new CustomEvent('turbo:fetch-request-error', { bubbles: true }))")
       assert_selector "#save-error", text: "Could not save"
