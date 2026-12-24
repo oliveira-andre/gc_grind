@@ -84,6 +84,23 @@ class CharacterPageTest < ActionDispatch::IntegrationTest
     assert_equal "lendario", @ereb.reload.tier
   end
 
+  test "infinite cycle is saved apart from infinito 3+" do
+    save(infinite_cycle: "true")
+    assert_response :success
+    assert_equal [ false, true ], [ @ereb.reload.infinito_3, @ereb.infinite_cycle ]
+    save(infinito_3: "true")
+    save(infinite_cycle: "false")
+    assert_equal [ true, false ], [ @ereb.reload.infinito_3, @ereb.infinite_cycle ]
+  end
+
+  test "the page offers 3+ and Infinite Cycle, each asking for the opposite of what is stored" do
+    @ereb.update!(infinito_3: true)
+    get character_path(@ereb)
+    assert_select "form:has(input[name='character[infinito_3]'][value=false]) button[aria-pressed=true]", text: "3+"
+    assert_select "form:has(input[name='character[infinite_cycle]'][value=true]) button[aria-pressed=false]",
+                  text: "Infinite Cycle"
+  end
+
   test "fields that are not on the page cannot be changed through it" do
     save(name: "HACK", position: 9, dungeons_done: [ "tod" ], titles: [ "renak" ])
     @ereb.reload

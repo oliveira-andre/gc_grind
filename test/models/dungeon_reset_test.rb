@@ -3,7 +3,7 @@ require "test_helper"
 class DungeonResetTest < ActiveSupport::TestCase
   setup do
     @ereb = create_character(name: "EREB", position: 1, power_k: 750, tier: "caos", infinito_3: true,
-                             frag_infinito: 12, cristais_missoes: true, titles: %w[ vazio_1 ],
+                             infinite_cycle: true, frag_infinito: 12, cristais_missoes: true, titles: %w[ vazio_1 ],
                              dungeons_done: Catalog.dungeon_keys)
     @uno = create_character(name: "UNO", position: 2, power_k: 1200, dungeons_done: %w[ tod void_4 ])
     own(@ereb, %w[ elmo anel ])

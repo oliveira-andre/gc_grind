@@ -42,7 +42,7 @@ class CharactersController < ApplicationController
 
   private
     def character_params
-      params.expect(character: %i[ power_k frag_infinito tier infinito_3 cristais_missoes ])
+      params.expect(character: %i[ power_k frag_infinito tier infinito_3 infinite_cycle cristais_missoes ])
     end
 
     def render_details(errors: [], status: :ok)

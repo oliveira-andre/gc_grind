@@ -9,8 +9,8 @@ class CharacterTest < ActiveSupport::TestCase
 
   test "defaults" do
     character = create_character
-    assert_equal [ 0, [], "falta", false, nil, false, [] ],
-      [ character.power_k, character.dungeons_done, character.tier, character.infinito_3,
+    assert_equal [ 0, [], "falta", false, false, nil, false, [] ],
+      [ character.power_k, character.dungeons_done, character.tier, character.infinito_3, character.infinite_cycle,
         character.frag_infinito, character.cristais_missoes, character.titles ]
   end
 

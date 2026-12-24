@@ -36,11 +36,17 @@
     </div>
   </div>
 
-  <div class="field">
-    <span class="field-label">Infinito</span>
-    <%= button_to "3+", character_path(character), method: :patch,
-                  params: { character: { infinito_3: !character.infinito_3 } },
-                  class: "chip", aria: { label: "Infinito 3+", pressed: character.infinito_3 } %>
+  <%# Two ticks that do not depend on each other: either, both or neither can be on. %>
+  <div class="field" role="group" aria-labelledby="infinito-label">
+    <span id="infinito-label" class="field-label">Infinito</span>
+    <div class="chips">
+      <%= button_to "3+", character_path(character), method: :patch,
+                    params: { character: { infinito_3: !character.infinito_3 } },
+                    class: "chip", aria: { label: "Infinito 3+", pressed: character.infinito_3 } %>
+      <%= button_to "Infinite Cycle", character_path(character), method: :patch,
+                    params: { character: { infinite_cycle: !character.infinite_cycle } },
+                    class: "chip", aria: { pressed: character.infinite_cycle } %>
+    </div>
   </div>
 
   <div class="field">

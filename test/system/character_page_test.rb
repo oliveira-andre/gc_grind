@@ -45,6 +45,17 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     assert_selector "##{dom_id(@ereb, :dungeons)} button[aria-pressed=true]", text: "TOD"
   end
 
+  test "Infinite Cycle is ticked and unticked on its own, beside Infinito 3+" do
+    visit character_path(@ereb)
+    click_button "Infinite Cycle"
+    assert_selector "#{details} button[aria-pressed=true]", text: "Infinite Cycle"
+    assert_selector "#{details} button[aria-pressed=false]", text: "3+"
+    assert_equal [ false, true ], [ @ereb.reload.infinito_3, @ereb.infinite_cycle ]
+    click_button "Infinite Cycle"
+    assert_selector "#{details} button[aria-pressed=false]", text: "Infinite Cycle"
+    assert_not @ereb.reload.infinite_cycle
+  end
+
   test "power saves when the field is left, and the board shows it" do
     visit character_path(@ereb)
     wait_for_rerender(details) do

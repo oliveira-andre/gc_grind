@@ -75,6 +75,7 @@ Per character. Labels are the player's own words from the sheet.
 | Weekly dungeons: Ilusões, Void 1/2/3, Void 4 | done / not done, each | **Reset weekly, Reset all** |
 | Lendário/Caos | Falta, Lendário or Caos | never |
 | Infinito 3+ | yes / no | never |
+| Infinito: Infinite Cycle | yes / no, apart from 3+ | never |
 | Frag Infinito | a whole number, or empty | never |
 | Cristais: Missões | yes / no | never |
 | Títulos: Renak, Incubadora, Harkyon, Vazio 1 | yes / no, each | never |
@@ -173,7 +174,7 @@ THIS WEEK                                                         0 left
 
 PROGRESS
 Lendário/Caos   ( Falta | Lendário | *Caos )
-Infinito 3+     [x]
+Infinito        [x 3+] [ Infinite Cycle ]
 Frag Infinito   [      ]
 Cristais        [x Missões]
 Títulos         [ Renak ] [ Incubadora ] [ Harkyon ] [x Vazio 1]
@@ -430,6 +431,10 @@ Builder's calls made while building and reviewing. Each is cheap to change.
   button's tooltip and spoken name, and the question each one asks still
   names what it clears. Reset all stays red, last and apart. A reset whose
   group has no dungeons changes nothing.
+- **Infinite Cycle** was added by the player after the first use, as a second
+  tick in the Infinito row. It is not in the sheet, so it starts as "no" for
+  everyone. It and 3+ do not depend on each other: either, both or neither
+  can be on. Like the rest of the Progress panel it is never reset.
 - **Seed file.** An unknown key or a position already taken stops the seed
   run with a message that names the character. New characters go at the end
   of the file. Renaming an entry is refused rather than read as a new
