@@ -217,6 +217,7 @@ button.danger:hover {
 
 .card-header h2 {
   display: flex;
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 24px;
@@ -251,6 +252,60 @@ button.danger:hover {
   color: var(--ink-muted);
   content: "›";
   content: "›" / "";
+}
+
+/* The handle the card is dragged by. It hangs a little into the cell's padding, so its drawing lines up with the
+   edge of everything below it. */
+.card-move-form {
+  display: flex;
+  flex: none;
+  margin-right: -8px;
+}
+
+.card-move {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--ink-muted);
+  cursor: grab;
+  touch-action: none; /* A finger on the handle drags the card instead of scrolling the page. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.card-move:hover,
+.card-move:focus-visible {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.move-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* While a card is dragged: its place on the board is dimmed, and a copy of it follows the pointer. */
+.card.sortable-ghost {
+  opacity: 0.3;
+}
+
+.card.sortable-fallback {
+  opacity: 1 !important; /* Sortable makes the copy see-through, which lets the cards under it show in its text. */
+  border: 1px solid var(--violet-bright);
+  border-radius: var(--radius);
+  background: var(--raised);
+  cursor: grabbing;
+}
+
+.card.sortable-fallback::before,
+.card.sortable-fallback::after {
+  content: none;
 }
 
 .card-power {

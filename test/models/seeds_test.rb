@@ -1,14 +1,15 @@
 require "test_helper"
 
 class SeedsTest < ActiveSupport::TestCase
-  NAMES = %w[ EREB UNO IRIS KALLIA MARI VEIGAS AI DECANE ELESIS LIRE ARME SIEGHART JIN LASS DIO ZERO LUPUS
-              HOLY REY AMY RONAN RYAN AZIN LIN EDEL ].freeze
+  # The order of the wiki's character list, which is the order they came to the game in. Ereb, the newest, is last.
+  NAMES = %w[ ELESIS LIRE ARME LASS RYAN RONAN AMY JIN SIEGHART MARI DIO ZERO REY LUPUS LIN AZIN HOLY EDEL VEIGAS
+              UNO DECANE AI KALLIA IRIS EREB ].freeze
 
   setup { Rails.application.load_seed }
 
   def find(name) = Character.includes(:pieces).find_by!(name: name)
 
-  test "imports the 25 characters in sheet order, each with 15 pieces" do
+  test "imports the 25 characters in the wiki's order, each with 15 pieces" do
     assert_equal NAMES, Character.ordered.pluck(:name)
     assert_equal 375, Piece.count
   end
@@ -68,11 +69,18 @@ class SeedsTest < ActiveSupport::TestCase
     assert ereb.pieces.find_by!(kind: "mascara").owned
   end
 
-  test "a character missing from the database is added without touching the others" do
+  test "a character missing from the database is added at the end without touching the others" do
     find("EDEL").destroy
     find("EREB").update!(power_k: 999)
     Rails.application.load_seed
-    assert_equal [ 25, 999, 25 ], [ Character.count, find("EREB").power_k, find("EDEL").position ]
+    assert_equal 999, find("EREB").power_k
+    assert_equal NAMES - %w[ EDEL ] + %w[ EDEL ], Character.ordered.pluck(:name)
+  end
+
+  test "seeding again leaves an order the player chose as it is" do
+    find("EREB").insert_at(1)
+    Rails.application.load_seed
+    assert_equal %w[ EREB ] + (NAMES - %w[ EREB ]), Character.ordered.pluck(:name)
   end
 
   test "a key that is not in the lists stops the seeding, naming the character and the key" do
@@ -90,10 +98,9 @@ class SeedsTest < ActiveSupport::TestCase
     end
   end
 
-  test "a character added in the middle of the file is refused instead of sharing a position" do
-    error = assert_raises(ActiveRecord::RecordInvalid) { seed_from([ { "name" => "NEWBIE", "owned" => [] } ]) }
-    assert_includes error.message, "Position"
-    assert_equal 25, Character.count
+  test "a new character goes to the end of the board, wherever it is in the file" do
+    seed_from([ { "name" => "NEWBIE", "owned" => [] } ])
+    assert_equal NAMES + %w[ NEWBIE ], Character.ordered.pluck(:name)
   end
 
   private

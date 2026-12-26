@@ -10,6 +10,15 @@
       <% end %>
     </h2>
     <p class="card-power"><%= character.power_label %></p>
+    <%# The handle to drag the card by. The place it is dropped at is put in the field and sent with the form. %>
+    <%= form_with url: position_character_path(character), method: :patch, class: "card-move-form" do |form| %>
+      <%= form.hidden_field :position, id: nil, autocomplete: "off" %>
+      <%= tag.button type: "button", class: "card-move", title: "Drag to move, or use the arrow keys",
+                     aria: { label: "Move #{character.name}" },
+                     data: { action: "keydown->reorder#nudge" } do %>
+        <%= render "characters/move_icon" %>
+      <% end %>
+    <% end %>
   </header>
 
   <%= render "characters/dungeons", character: character %>

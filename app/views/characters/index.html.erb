@@ -17,7 +17,7 @@
 
   <p class="no-match" role="status" data-board-target="empty" hidden>No characters match</p>
 
-  <div class="board">
+  <div class="board" data-controller="reorder">
     <% @characters.each do |character| %>
       <%= render "characters/card", character: character %>
     <% end %>

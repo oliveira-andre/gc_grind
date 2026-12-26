@@ -135,24 +135,40 @@ stored, so changing a label is safe, while changing a key orphans what was store
   bin/rails runner 'Character.find_each(&:create_missing_pieces!)'
   ```
 
+## The order of the board
+
+The cards are in the order of the wiki's character list, which is the order the characters came to
+the game in, with Ereb (the newest) last. To change it, drag a card by the handle beside its power
+(the two arrows), with a mouse or a finger, and drop it where it should go. With the keyboard, put
+the focus on the handle and press an arrow key: left or up for one place earlier, right or down for
+one place later. The new order is saved at once, and the previous and next links on a character's
+page follow it. If a move cannot be saved the card goes back and the "Could not save" banner shows.
+
+While the search or "With dungeons left" narrows the board, a card moves past the hidden cards; they
+keep their own places.
+
+The order is the `position` column, kept by the `acts_as_list` gem. The dragging is SortableJS (MIT),
+a copy of which is in `vendor/javascript`. The handle's icon comes from Font Awesome Free (CC BY 4.0),
+like the one on the reset buttons.
+
 ## Adding a character
 
-Add an entry at the **end** of `db/seeds/characters.yml` (the order in the file is the order on the
-board), then run:
+Add an entry to `db/seeds/characters.yml`, then run:
 
 ```bash
 bin/rails db:seed
 ```
 
-The end matters: a character's position on the board is its place in the file, and no two characters
-can share one, so an entry added in the middle is refused ("Position has already been taken").
+The new character goes to the end of the board, wherever its entry is in the file; drag it to its
+place from there. Only on an empty database does the order of the file decide the order of the board.
 
 To give it pictures, add the two files described under "Character pictures".
 
 `name` and `owned` are required (`owned: []` for no gear). Keys must be spelled exactly as in
 `app/models/catalog.rb`; seeding stops at a new character with an unknown one and names it. Seeding
 only creates characters whose name does not exist yet; it never changes one that does, so editing an
-existing entry has no effect (and renaming one is refused, because its position is taken).
+existing entry has no effect. Renaming an entry makes a second character under the new name, at the
+end of the board; the one with the old name stays as it is.
 
 In the container, prefix the commands above with
 `docker compose -f .devcontainers/docker-compose.yml exec web`.

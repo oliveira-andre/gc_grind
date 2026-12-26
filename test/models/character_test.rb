@@ -54,11 +54,19 @@ class CharacterTest < ActiveSupport::TestCase
       [ character.reload.dungeons_done, character.power_k, character.tier ]
   end
 
-  test "two characters cannot share a position" do
+  test "a new character goes to the end of the board" do
     create_character(name: "EREB", position: 1)
-    character = Character.new(name: "UNO", position: 1)
-    assert_not character.valid?
-    assert_equal [ "Position has already been taken" ], character.errors.full_messages
+    create_character(name: "UNO", position: 2)
+    Character.create!(name: "IRIS")
+    assert_equal %w[ EREB UNO IRIS ], Character.ordered.pluck(:name)
+  end
+
+  test "a character that leaves the board leaves no gap behind" do
+    create_character(name: "EREB", position: 1)
+    uno = create_character(name: "UNO", position: 2)
+    create_character(name: "IRIS", position: 3)
+    uno.destroy!
+    assert_equal [ [ "EREB", 1 ], [ "IRIS", 2 ] ], Character.ordered.pluck(:name, :position)
   end
 
   test "a position already shared does not stand in the way of other saves" do

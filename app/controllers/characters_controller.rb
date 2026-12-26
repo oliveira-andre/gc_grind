@@ -20,6 +20,22 @@ class CharactersController < ApplicationController
     end
   end
 
+  # The place is where the card was dropped, counted from 1 among all the cards. The page already shows the new order,
+  # so there is nothing to send back.
+  def move
+    @character = Character.find(params[:id])
+    place = Integer(params[:position], exception: false)
+    position = Character.ordered.offset(place - 1).pick(:position) if place&.positive?
+    return head :unprocessable_content unless position
+
+    @character.insert_at(position)
+
+    respond_to do |format|
+      format.turbo_stream { head :no_content }
+      format.html { redirect_to root_path, status: :see_other }
+    end
+  end
+
   def toggle_dungeon
     return head :not_found unless Catalog.dungeon(params[:key])
 

@@ -118,7 +118,9 @@ sheet. Buttons and headings are in English.
 ### The board (home page)
 
 A top bar with the search box, a "With dungeons left" filter, the account
-summary and the three reset buttons. Below it, the 25 cards in sheet order.
+summary and the three reset buttons. Below it, the 25 cards in sheet order
+(later the wiki's order, and the player's to change: see "Decided during the
+build").
 
 ```
 GC Grind  [ search character... ] [ With dungeons left ]
@@ -467,10 +469,22 @@ Builder's calls made while building and reviewing. Each is cheap to change.
   tick in the Infinito row. It is not in the sheet, so it starts as "no" for
   everyone. It and 3+ do not depend on each other: either, both or neither
   can be on. Like the rest of the Progress panel it is never reset.
-- **Seed file.** An unknown key or a position already taken stops the seed
-  run with a message that names the character. New characters go at the end
-  of the file. Renaming an entry is refused rather than read as a new
-  character.
+- **The order of the board** was the sheet's at first. The player then asked
+  for the order of the wiki's character list (Elesis, Lire, Arme … Iris,
+  then Ereb) and to be able to change it: a card is dragged by a handle with
+  the player's chosen icon, with a mouse or a finger, or moved one place with
+  the arrow keys while the handle has the focus. Every move is saved at once
+  as the card's place among all cards, one request after the other; a save
+  that fails puts the board back in the order that is kept. The player named
+  the tools: `acts_as_list` keeps the `position` column and SortableJS does
+  the dragging. One migration put the existing characters in the wiki's
+  order; it changes nothing but the position.
+- **Seed file.** An unknown key stops the seed run with a message that names
+  the character. A new character goes to the end of the board wherever its
+  entry is in the file, so the order the player chose is never disturbed;
+  the order of the file decides only on an empty database. Since the order
+  became the player's to change, a renamed entry is no longer refused: it
+  makes a second character under the new name.
 - **Adding a gear piece** to the lists needs one command so existing
   characters get a row for it. The README has it.
 - **Tests** refuse to run in any environment but test, and against any

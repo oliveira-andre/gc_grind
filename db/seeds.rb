@@ -15,7 +15,9 @@ unknown_keys = lambda do |entry|
     .flat_map { |what, keys| keys.map { |key| "#{what} #{key.inspect}" } }
 end
 
-YAML.load_file(file).each.with_index(1) do |entry, position|
+# A character that is created goes to the end of the board: on an empty database that is the order of the file, and
+# later an order the player has chosen is left alone.
+YAML.load_file(file).each do |entry|
   name = entry.fetch("name")
   next if Character.exists?(name:)
 
@@ -26,7 +28,7 @@ YAML.load_file(file).each.with_index(1) do |entry, position|
   props = entry.fetch("props", {})
 
   Character.transaction do
-    character = Character.create!(entry.except("owned", "props").merge(position:))
+    character = Character.create!(entry.except("owned", "props"))
     character.pieces.each do |piece|
       piece.update!(owned: owned.include?(piece.kind), props: props.fetch(piece.kind, []))
     end

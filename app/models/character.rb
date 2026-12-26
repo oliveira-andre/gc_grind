@@ -7,15 +7,17 @@ class Character < ApplicationRecord
 
   has_many :pieces, dependent: :destroy
 
+  # The order of the board. A new character goes to the end; insert_at moves one and shifts the ones between.
+  acts_as_list
+
   scope :ordered, -> { order(:position) }
 
   validates :name, presence: true, uniqueness: true
-  # Position and tier are checked only when they change, so that a value stored earlier (a shared position, a tier that
-  # left the lists) does not make every other save fail.
-  validates :position, numericality: { only_integer: true }, uniqueness: { if: :position_changed? }
   validates :power_k, numericality: { only_integer: true, in: POWER_K_RANGE, message: POWER_K_MESSAGE }
   validates :frag_infinito, allow_nil: true,
     numericality: { only_integer: true, in: FRAG_INFINITO_RANGE, message: FRAG_INFINITO_MESSAGE }
+  # Checked only when it changes, so that a tier stored earlier that has left the lists does not make every other
+  # save fail.
   validates :tier, inclusion: { in: Catalog.tier_keys }, if: -> { new_record? || tier_changed? }
 
   after_create :create_missing_pieces!
