@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,7 +27,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_010000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "infinite_cycle", default: false, null: false
-    t.index ["name"], name: "index_characters_on_name", unique: true
+    t.bigint "profile_id", null: false
+    t.index ["profile_id", "name"], name: "index_characters_on_profile_id_and_name", unique: true
   end
 
   create_table "pieces", force: :cascade do |t|
@@ -40,5 +41,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_010000) do
     t.index ["character_id", "kind"], name: "index_pieces_on_character_id_and_kind", unique: true
   end
 
+  create_table "profiles", force: :cascade do |t|
+    t.string "username", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username"], name: "index_profiles_on_username", unique: true
+    t.check_constraint "username::text = lower(username::text)", name: "profiles_username_lower_case"
+  end
+
+  add_foreign_key "characters", "profiles"
   add_foreign_key "pieces", "characters"
 end

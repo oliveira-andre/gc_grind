@@ -285,7 +285,8 @@ safer place for a year of progress).
   props do not apply to them. A stored key that is no longer in the list is
   ignored, not an error.
 - **Data shape:** two tables.
-  - `characters`: name (unique), position, power in thousands, the list of
+  - `characters`: name (unique; later unique within a profile, see
+    "Profiles" under "Decided during the build"), position, power in thousands, the list of
     dungeons currently done (daily and weekly together), Lendário/Caos,
     Infinito 3+, Frag Infinito, Cristais Missões, the list of titles held.
   - `pieces`: one row per character per piece (15 each, created with the
@@ -479,6 +480,32 @@ Builder's calls made while building and reviewing. Each is cheap to change.
   the tools: `acts_as_list` keeps the `position` column and SortableJS does
   the dragging. One migration put the existing characters in the wiki's
   order; it changes nothing but the position.
+- **Profiles** were asked for after the first use: the characters are scoped
+  by profile, with a screen to log in with a profile and to make a new one.
+  The player's words: usernames are all lower case in the database and
+  unique, and no passwords are asked for. So:
+  - A profile is a username. It is trimmed and put in lower case before it
+    is stored or looked up; the table has a unique index and a check that
+    the stored name is lower case. Builder's call: only letters, numbers,
+    dots, dashes and underscores, at most 30, so that "lower case" means
+    one thing.
+  - Every character belongs to a profile. Names are unique within a profile
+    and the order (`acts_as_list`) is per profile. A new profile gets every
+    character of the game, in the game's order, with nothing done; the list
+    of the game's characters moved into the lists in code for that.
+  - Everything is shown and changed through the logged-in profile: another
+    profile's character or piece is "not found", and the three resets clear
+    only the logged-in profile's dungeons.
+  - The first screen has two forms, each with one field: log in, and new
+    profile. The player chose a typed username over a list of profiles to
+    pick from. The browser keeps the profile in a signed cookie until it is
+    switched; the profile's name at the end of the board's top bar is the
+    button that switches.
+  - The characters that existed went to the profile `b1gb0ss`, the name the
+    player chose; one migration did it and changed nothing else about them.
+    The seed file's progress belongs to that profile too.
+  - With no passwords, profiles keep players apart and protect nothing: the
+    README says so.
 - **Seed file.** An unknown key stops the seed run with a message that names
   the character. A new character goes to the end of the board wherever its
   entry is in the file, so the order the player chose is never disturbed;

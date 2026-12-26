@@ -57,7 +57,7 @@ class CharacterTest < ActiveSupport::TestCase
   test "a new character goes to the end of the board" do
     create_character(name: "EREB", position: 1)
     create_character(name: "UNO", position: 2)
-    Character.create!(name: "IRIS")
+    profile.characters.create!(name: "IRIS")
     assert_equal %w[ EREB UNO IRIS ], Character.ordered.pluck(:name)
   end
 
@@ -142,6 +142,36 @@ class CharacterTest < ActiveSupport::TestCase
 
   test "power_label" do
     assert_equal "1200K", create_character(power_k: 1200).power_label
+  end
+
+  test "a name is taken once in a profile, and free in every other" do
+    create_character(name: "EREB", position: 1)
+    again = profile.characters.new(name: "EREB")
+    assert_not again.valid?
+    assert_equal [ "Name has already been taken" ], again.errors.full_messages
+    assert Profile.create!(username: "other").characters.new(name: "EREB").valid?
+  end
+
+  test "each profile has its own order: a move or a newcomer in one leaves the other as it was" do
+    other = Profile.create!(username: "other")
+    mine = %w[ EREB UNO IRIS ].map.with_index(1) { |name, position| create_character(name:, position:) }
+    theirs = %w[ EREB UNO IRIS ].map.with_index(1) { |name, position| create_character(name:, position:, profile: other) }
+
+    mine.last.insert_at(1)
+    profile.characters.create!(name: "KALLIA")
+    mine.first.destroy!
+
+    assert_equal [ [ "IRIS", 1 ], [ "UNO", 2 ], [ "KALLIA", 3 ] ], profile.characters.ordered.pluck(:name, :position)
+    assert_equal [ [ "EREB", 1 ], [ "UNO", 2 ], [ "IRIS", 3 ] ], other.characters.ordered.pluck(:name, :position)
+    assert_equal theirs.map(&:updated_at), theirs.map { |character| character.reload.updated_at }
+  end
+
+  test "previous_character and next_character stay inside the profile" do
+    other = Profile.create!(username: "other")
+    create_character(name: "EREB", position: 1, profile: other)
+    uno = create_character(name: "UNO", position: 2)
+    create_character(name: "IRIS", position: 3, profile: other)
+    assert_equal [ nil, nil ], [ uno.previous_character, uno.next_character ]
   end
 
   test "previous_character and next_character follow position" do

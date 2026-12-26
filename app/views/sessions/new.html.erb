@@ -1,0 +1,57 @@
+<% content_for :title, "Log in · GC Grind" %>
+<% taken_in = @profile.errors.any? %>
+
+<header class="top-bar">
+  <h1>GC Grind</h1>
+</header>
+
+<%# Two ways in, side by side: the profile you have, or a new one. Neither asks for more than a username. %>
+<div class="entrance">
+  <section class="panel" id="log-in" aria-labelledby="log-in-heading">
+    <h2 id="log-in-heading">Log in</h2>
+    <p class="entrance-about">Type the username of your profile. There is no password.</p>
+
+    <%= form_with url: session_path, class: "entrance-form" do |form| %>
+      <%= form.label :username, "Username", for: "log-in-username" %>
+      <%= form.text_field :username, id: "log-in-username", value: @typed, required: true, maxlength: 30,
+                          autofocus: !taken_in, autocomplete: "username", autocapitalize: "none", spellcheck: false,
+                          aria: { describedby: ("log-in-refused" unless @typed.nil?) } %>
+      <% unless @typed.nil? %>
+        <p class="refused" role="alert" id="log-in-refused">
+          <% if @typed.empty? %>
+            Type the username of your profile.
+          <% else %>
+            No profile is named <%= @typed %>. Check the spelling, or make it as a new profile.
+          <% end %>
+        </p>
+      <% end %>
+      <%= form.button "Log in", class: "main-action", name: nil %>
+    <% end %>
+  </section>
+
+  <section class="panel" id="new-profile" aria-labelledby="new-profile-heading">
+    <h2 id="new-profile-heading">New profile</h2>
+    <p class="entrance-about">
+      Starts with all <%= Catalog.character_names.size %> characters and nothing done yet.
+    </p>
+
+    <%= form_with model: @profile, url: profiles_path, class: "entrance-form" do |form| %>
+      <%= form.label :username, "Username", for: "new-profile-username" %>
+      <%# The name as it would be stored, so the small letters are seen before the profile is made. %>
+      <%= form.text_field :username, id: "new-profile-username", value: @profile.username, required: true, maxlength: 30,
+                          autofocus: taken_in, autocomplete: "off", autocapitalize: "none", spellcheck: false,
+                          aria: { describedby: [ "new-profile-rules", ("new-profile-refused" if taken_in) ].compact.join(" ") } %>
+      <p class="entrance-rules" id="new-profile-rules">
+        Letters, numbers, dots, dashes and underscores. Capitals become small letters.
+      </p>
+      <% if taken_in %>
+        <ul class="refused" id="new-profile-refused">
+          <% @profile.errors.full_messages.each do |message| %>
+            <li role="alert"><%= message %></li>
+          <% end %>
+        </ul>
+      <% end %>
+      <%= form.button "Create profile", name: nil %>
+    <% end %>
+  </section>
+</div>

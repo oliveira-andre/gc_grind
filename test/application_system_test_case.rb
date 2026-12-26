@@ -35,6 +35,18 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1000 ]
   end
 
+  # Every test starts logged in as its profile, on that profile's board.
+  setup { log_in }
+
+  def log_in(as = profile)
+    visit new_session_path
+    within("#log-in") do
+      fill_in "Username", with: as.username
+      click_button "Log in"
+    end
+    assert_selector ".board"
+  end
+
   # Sends a Chrome DevTools command. The local and the remote browser take it by different routes, and Capybara's
   # own (private) method knows both.
   def execute_cdp(command, **params)

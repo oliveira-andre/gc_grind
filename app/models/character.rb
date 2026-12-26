@@ -5,14 +5,16 @@ class Character < ApplicationRecord
   FRAG_INFINITO_MESSAGE =
     "must be empty or a whole number from #{FRAG_INFINITO_RANGE.min} to #{FRAG_INFINITO_RANGE.max}"
 
+  belongs_to :profile
   has_many :pieces, dependent: :destroy
 
-  # The order of the board. A new character goes to the end; insert_at moves one and shifts the ones between.
-  acts_as_list
+  # The order of its profile's board. A new character goes to the end; insert_at moves one and shifts the ones
+  # between.
+  acts_as_list scope: :profile
 
   scope :ordered, -> { order(:position) }
 
-  validates :name, presence: true, uniqueness: true
+  validates :name, presence: true, uniqueness: { scope: :profile_id }
   validates :power_k, numericality: { only_integer: true, in: POWER_K_RANGE, message: POWER_K_MESSAGE }
   validates :frag_infinito, allow_nil: true,
     numericality: { only_integer: true, in: FRAG_INFINITO_RANGE, message: FRAG_INFINITO_MESSAGE }
@@ -22,8 +24,14 @@ class Character < ApplicationRecord
 
   after_create :create_missing_pieces!
 
+  # In one statement: a profile starts with 25 characters of 15 pieces each. The kinds are the lists' own, and the
+  # table's index refuses a piece the character already has.
   def create_missing_pieces!
-    (Catalog.piece_keys - pieces.pluck(:kind)).each { |kind| pieces.create!(kind:) }
+    missing = Catalog.piece_keys - pieces.pluck(:kind)
+    return if missing.empty?
+
+    Piece.insert_all!(missing.map { |kind| { character_id: id, kind: } })
+    pieces.reset
   end
 
   def dungeon_done?(key)
@@ -86,10 +94,10 @@ class Character < ApplicationRecord
   end
 
   def previous_character
-    Character.where(position: ...position).ordered.last
+    profile.characters.where(position: ...position).ordered.last
   end
 
   def next_character
-    Character.where("position > ?", position).ordered.first
+    profile.characters.where("position > ?", position).ordered.first
   end
 end

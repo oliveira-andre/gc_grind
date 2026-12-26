@@ -5,7 +5,27 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  # Everything belongs to a profile, so nothing is shown or changed before the browser has said which one it is.
+  before_action :require_profile
+  helper_method :current_profile
+
   private
+    def current_profile
+      return @current_profile if defined?(@current_profile)
+
+      @current_profile = Profile.find_by(id: cookies.signed[:profile_id])
+    end
+
+    def require_profile
+      redirect_to new_session_path, status: :see_other unless current_profile
+    end
+
+    # Kept by the browser until the profile is switched there: with no password to type, logging in again and again
+    # would protect nothing.
+    def open_profile(profile)
+      cookies.signed.permanent[:profile_id] = { value: profile.id, httponly: true, same_site: :lax }
+    end
+
     # The state a tick asks for: true or false, or nil (flip what is stored) when the request does not say.
     def wanted_state
       ActiveModel::Type::Boolean.new.cast(params[:on])

@@ -1,6 +1,8 @@
-# Starting data from the sheet. Safe in every environment and any number of times: it only creates the
-# characters that do not exist yet and never changes one that does. CHARACTERS_FILE names another file to read.
+# Starting data from the sheet, for the player's own profile. Safe in every environment and any number of times: it
+# only creates what does not exist yet (the profile, its characters) and never changes what does. Other profiles are
+# not touched. CHARACTERS_FILE names another file to read.
 file = ENV.fetch("CHARACTERS_FILE") { Rails.root.join("db/seeds/characters.yml") }
+owner = Profile.find_or_create_by!(username: "b1gb0ss")
 
 # Seeding again cannot correct a misspelled key, so it has to be caught before the character is created.
 unknown_keys = lambda do |entry|
@@ -19,7 +21,7 @@ end
 # later an order the player has chosen is left alone.
 YAML.load_file(file).each do |entry|
   name = entry.fetch("name")
-  next if Character.exists?(name:)
+  next if owner.characters.exists?(name:)
 
   unknown = unknown_keys.call(entry)
   raise "#{name} was not created. Not in app/models/catalog.rb: #{unknown.join(", ")}" if unknown.any?
@@ -28,9 +30,12 @@ YAML.load_file(file).each do |entry|
   props = entry.fetch("props", {})
 
   Character.transaction do
-    character = Character.create!(entry.except("owned", "props"))
+    character = owner.characters.create!(entry.except("owned", "props"))
     character.pieces.each do |piece|
       piece.update!(owned: owned.include?(piece.kind), props: props.fetch(piece.kind, []))
     end
   end
 end
+
+# A character of the game that the file does not list is on the board all the same, with nothing done.
+owner.add_missing_characters!

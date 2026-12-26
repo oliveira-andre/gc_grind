@@ -16,7 +16,7 @@
     grid-column: 1;
   }
 
-  .resets {
+  .top-bar-end {
     grid-column: 3;
   }
 }
@@ -76,13 +76,38 @@
   accent-color: var(--violet-bright);
 }
 
-/* At the far end of the bar, away from search and filter. */
+/* The far end of the bar, away from search and filter: the resets, then whose board this is. */
+.top-bar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  min-width: 0;
+  margin-left: auto;
+}
+
 .resets {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+}
+
+/* Set apart behind a rule, like Reset all: the name is a button that leaves the board for the login screen. */
+.whose-form {
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid var(--hairline);
+}
+
+.whose {
+  overflow: hidden;
+  max-width: 20ch;
+  padding: 0 12px;
+  font: 500 13px/1 var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The same icon on all three; "1d" and "1w" beside it say how long the dungeons it clears last. */

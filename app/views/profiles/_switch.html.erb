@@ -1,0 +1,4 @@
+<%# Whose board this is. The button is the way to another profile: it leads back to the login screen. %>
+<%= button_to current_profile.username, session_path, method: :delete, class: "whose",
+              title: "Switch profile", aria: { label: "Switch profile (now #{current_profile.username})" },
+              form_class: "button_to whose-form" %>

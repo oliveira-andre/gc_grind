@@ -35,4 +35,11 @@ class CatalogTest < ActiveSupport::TestCase
     assert_nil Catalog.piece("cinto")
     assert_equal [], Catalog.prop_keys_for("cinto")
   end
+
+  test "the characters of the game, in the order of the wiki's list with the newest last" do
+    assert_equal 25, Catalog.character_names.size
+    assert_equal %w[ ELESIS LIRE ARME ], Catalog.character_names.first(3)
+    assert_equal %w[ KALLIA IRIS EREB ], Catalog.character_names.last(3)
+    assert_equal Catalog.character_names, Catalog.character_names.uniq
+  end
 end

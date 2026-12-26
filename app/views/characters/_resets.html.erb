@@ -1,4 +1,4 @@
-<% count = Character.count %>
+<% count = current_profile.characters.count %>
 <div class="resets">
   <% DungeonReset::SCOPES.each do |scope| %>
     <%# The icon says "reset" and the span beside it says what; the full name is the tooltip and the spoken name. %>

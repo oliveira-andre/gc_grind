@@ -82,9 +82,10 @@ class ReorderSystemTest < ApplicationSystemTestCase
     assert_kept %w[ LIRE ELESIS ARME LASS ]
   end
 
-  # On a phone the cards are stacked and each is about a screen tall, so the finger goes down into the next one.
+  # On a phone the cards are stacked and each is about a screen tall, so the finger goes down into the next one. The
+  # screen is a tall one, so that the next card is on it whatever stands above the board.
   test "on a phone a finger drags the card by its handle" do
-    on_a_phone do
+    on_a_phone(height: 1200) do
       visit root_path
       assert_board NAMES
       touch_drag "ELESIS", into: "LIRE"

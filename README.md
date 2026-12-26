@@ -1,8 +1,9 @@
 # Grand Chase character tracker
 
 A small Rails app that replaces a spreadsheet: which daily and weekly dungeons each character still
-has to run, plus their power, gear, props, titles and other progress. One player, no login, meant
-to be opened on the machine that runs it. Every edit saves at once.
+has to run, plus their power, gear, props, titles and other progress. Each player has a profile,
+opened with a username and no password; the app is meant to be opened on the machine that runs it.
+Every edit saves at once.
 
 ## Run it on the Mac
 
@@ -14,6 +15,35 @@ bin/dev     # afterwards
 ```
 
 Open http://localhost:3000.
+
+## Profiles
+
+The first screen asks whose progress to open.
+
+- **Log in:** type the username of a profile. Capitals do not matter. The browser stays logged in
+  until the profile is switched.
+- **New profile:** type a username that is free. The profile starts with every character of the game
+  and nothing done yet, and is logged in.
+- **Switch:** the button with the profile's name at the end of the board's top bar leads back to the
+  first screen.
+
+Each profile has its own characters, order, ticks, power, gear and props, and a reset clears only the
+dungeons of the profile that is logged in. A character of one profile cannot be opened or changed
+from another.
+
+Usernames are stored in lower case, are unique, and are made of letters, numbers, dots, dashes and
+underscores, at most 30. The database enforces the lower case and the uniqueness itself.
+
+There are no passwords, by choice: whoever can reach the app can open any profile by typing its
+name. Profiles keep players apart; they do not protect one from another.
+
+The progress that came from the sheet is the profile `b1gb0ss`. To give a profile another name:
+
+```bash
+bin/rails runner 'Profile.named("b1gb0ss").update!(username: "another-name")'
+```
+
+(The seed file would then make a new `b1gb0ss` on its next run; change the name in `db/seeds.rb` too.)
 
 ## Run it in the container
 
@@ -36,7 +66,8 @@ behind can make `bin/dev` refuse to start with "A server is already running".
 
 The app and the Selenium port are reachable from this machine only; for LAN access to the app,
 remove `127.0.0.1:` from the `web` port in `.devcontainers/docker-compose.yml`, knowing that there
-is no login, so anyone on the network could then change or reset your progress.
+are no passwords, so anyone on the network could then open any profile and change or reset its
+progress.
 
 After changing the `Gemfile`, rebuild with `docker compose -f .devcontainers/docker-compose.yml build`.
 
@@ -59,7 +90,8 @@ inside its own box), and everything to tap is at least 44px tall. The browser te
 
 The server only answers on this machine. To open the app from a phone on the same Wi-Fi, start it
 with `bin/rails server -b 0.0.0.0` and open `http://<this Mac's IP address>:3000` on the phone. There
-is no login, so anyone on that network could then change or reset your progress. The phone's browser
+are no passwords, so anyone on that network could then open any profile and change or reset its
+progress. The phone's browser
 has to be a recent one (`allow_browser versions: :modern` turns older ones away).
 
 ## The look
@@ -107,7 +139,8 @@ browser.
 
 ## Resets
 
-Each reset applies to every character and only marks dungeons as not done. Power, gear, props,
+Each reset applies to every character of the profile that is logged in, and to no other profile. It
+only marks dungeons as not done. Power, gear, props,
 titles and everything else stay as they are. There is no undo.
 
 | Button       | Looks like        | Clears             |
@@ -153,22 +186,22 @@ like the one on the reset buttons.
 
 ## Adding a character
 
-Add an entry to `db/seeds/characters.yml`, then run:
+The characters of the game are the list `CHARACTERS` in `app/models/catalog.rb`; a new profile starts
+with all of them. When the game gets a new one, add its name at the end of that list and run:
 
 ```bash
-bin/rails db:seed
+bin/rails runner 'Profile.find_each(&:add_missing_characters!)'
 ```
 
-The new character goes to the end of the board, wherever its entry is in the file; drag it to its
-place from there. Only on an empty database does the order of the file decide the order of the board.
+Every profile then has it, at the end of its board and with nothing done; each player drags it to
+the place they want. To give it pictures, add the two files described under "Character pictures".
 
-To give it pictures, add the two files described under "Character pictures".
-
-`name` and `owned` are required (`owned: []` for no gear). Keys must be spelled exactly as in
-`app/models/catalog.rb`; seeding stops at a new character with an unknown one and names it. Seeding
-only creates characters whose name does not exist yet; it never changes one that does, so editing an
-existing entry has no effect. Renaming an entry makes a second character under the new name, at the
-end of the board; the one with the old name stays as it is.
+`db/seeds/characters.yml` is something else: the progress the sheet had, which `bin/rails db:seed`
+gives to the profile `b1gb0ss` (making the profile if it is missing). Seeding only creates characters
+that profile does not have yet; it never changes one it has and never touches another profile, so
+editing an existing entry has no effect. In an entry, `name` and `owned` are required (`owned: []` for
+no gear), and keys must be spelled exactly as in `app/models/catalog.rb`: seeding stops at a new
+character with an unknown one and names it.
 
 In the container, prefix the commands above with
 `docker compose -f .devcontainers/docker-compose.yml exec web`.

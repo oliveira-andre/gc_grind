@@ -5,6 +5,11 @@ module Catalog
 
   PERIODS = %i[ daily weekly ].freeze
 
+  # Every character of the game, in the order of the wiki's list (the order they came to the game in), newest last.
+  # A new profile starts with all of them.
+  CHARACTERS = %w[ ELESIS LIRE ARME LASS RYAN RONAN AMY JIN SIEGHART MARI DIO ZERO REY LUPUS LIN AZIN HOLY EDEL VEIGAS
+                   UNO DECANE AI KALLIA IRIS EREB ].freeze
+
   DUNGEONS = [
     [ "tod", "TOD", :daily ],
     [ "calnat", "Calnat", :daily ],
@@ -51,6 +56,10 @@ module Catalog
     [ "lendario", "Lendário" ],
     [ "caos", "Caos" ]
   ].map { |key, label| Entry.new(key:, label:) }.freeze
+
+  def self.character_names
+    CHARACTERS
+  end
 
   def self.dungeons(period = nil)
     period ? DUNGEONS.select { |dungeon| dungeon.period == period } : DUNGEONS

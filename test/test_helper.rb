@@ -15,6 +15,7 @@ require "rails/test_help"
 # characters in the test database. Every run starts from an empty one. Safe: the guards above already ran.
 Piece.delete_all
 Character.delete_all
+Profile.delete_all
 
 module ActiveSupport
   class TestCase
@@ -24,8 +25,13 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    def create_character(name: "EREB", position: 1, **attributes)
-      Character.create!(name:, position:, **attributes)
+    # The profile a test's characters belong to, and the one its requests are made as, unless it says otherwise.
+    def profile
+      @profile ||= Profile.create!(username: "tester")
+    end
+
+    def create_character(name: "EREB", position: 1, profile: self.profile, **attributes)
+      Character.create!(profile:, name:, position:, **attributes)
     end
 
     def own(character, kinds)
@@ -36,6 +42,21 @@ module ActiveSupport
     def set_props(character, kind, props)
       character.pieces.find_by!(kind:).update!(props:)
       character.pieces.reset
+    end
+  end
+end
+
+module ActionDispatch
+  class IntegrationTest
+    # Every request is made as the test's profile, unless the test logs out or logs in as another.
+    setup { log_in }
+
+    def log_in(as = profile)
+      post session_path, params: { username: as.username }
+    end
+
+    def log_out
+      delete session_path
     end
   end
 end

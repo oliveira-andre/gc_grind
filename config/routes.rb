@@ -11,6 +11,10 @@ Rails.application.routes.draw do
 
   root "characters#index"
 
+  # Who is using the app: logging in (and out) with a username, and making a new profile.
+  resource :session, only: %i[ new create destroy ]
+  resources :profiles, only: :create
+
   resources :characters, only: %i[ show update ] do
     member do
       patch "position", action: :move

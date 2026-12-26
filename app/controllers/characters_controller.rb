@@ -5,11 +5,11 @@ class CharactersController < ApplicationController
   end
 
   def show
-    @character = Character.find(params[:id])
+    @character = characters.find(params[:id])
   end
 
   def update
-    @character = Character.find(params[:id])
+    @character = characters.find(params[:id])
 
     if @character.update(character_params)
       render_details
@@ -23,9 +23,9 @@ class CharactersController < ApplicationController
   # The place is where the card was dropped, counted from 1 among all the cards. The page already shows the new order,
   # so there is nothing to send back.
   def move
-    @character = Character.find(params[:id])
+    @character = characters.find(params[:id])
     place = Integer(params[:position], exception: false)
-    position = Character.ordered.offset(place - 1).pick(:position) if place&.positive?
+    position = characters.ordered.offset(place - 1).pick(:position) if place&.positive?
     return head :unprocessable_content unless position
 
     @character.insert_at(position)
@@ -39,7 +39,7 @@ class CharactersController < ApplicationController
   def toggle_dungeon
     return head :not_found unless Catalog.dungeon(params[:key])
 
-    @character = Character.find(params[:id])
+    @character = characters.find(params[:id])
     @character.toggle_dungeon!(params[:key], on: wanted_state)
 
     respond_to do |format|
@@ -51,7 +51,7 @@ class CharactersController < ApplicationController
   def toggle_title
     return head :not_found unless Catalog.title_keys.include?(params[:key])
 
-    @character = Character.find(params[:id])
+    @character = characters.find(params[:id])
     @character.toggle_title!(params[:key], on: wanted_state)
     render_details
   end
@@ -68,7 +68,12 @@ class CharactersController < ApplicationController
       end
     end
 
+    # The profile's own: a character of another profile is not found.
+    def characters
+      current_profile.characters
+    end
+
     def all_characters
-      Character.ordered.includes(:pieces)
+      characters.ordered.includes(:pieces)
     end
 end

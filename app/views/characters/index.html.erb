@@ -10,7 +10,10 @@
         With dungeons left
       </label>
     </div>
-    <%= render "characters/resets" %>
+    <div class="top-bar-end">
+      <%= render "characters/resets" %>
+      <%= render "profiles/switch" %>
+    </div>
   </header>
 
   <%= render "characters/summary", summary: @summary %>

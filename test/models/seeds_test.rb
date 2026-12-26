@@ -7,11 +7,30 @@ class SeedsTest < ActiveSupport::TestCase
 
   setup { Rails.application.load_seed }
 
-  def find(name) = Character.includes(:pieces).find_by!(name: name)
+  def find(name) = Profile.named("b1gb0ss").characters.includes(:pieces).find_by!(name: name)
 
   test "imports the 25 characters in the wiki's order, each with 15 pieces" do
     assert_equal NAMES, Character.ordered.pluck(:name)
     assert_equal 375, Piece.count
+    assert_equal (1..25).to_a, Character.ordered.pluck(:position)
+  end
+
+  test "the file lists the characters of the game, in the game's order" do
+    assert_equal Catalog.character_names, NAMES
+  end
+
+  test "the sheet's characters go to the player's own profile, made when it is missing" do
+    assert_equal %w[ b1gb0ss ], Profile.pluck(:username)
+    assert_equal 25, Profile.named("b1gb0ss").characters.count
+  end
+
+  test "seeding never reaches another profile" do
+    friend = Profile.start("friend")
+    find("EDEL").destroy
+    Rails.application.load_seed
+    assert_equal [ 25, 25 ], [ Profile.named("b1gb0ss").characters.count, friend.characters.count ]
+    assert_equal [ [ 0, [] ] ], friend.characters.pluck(:power_k, :dungeons_done).uniq
+    assert_equal 0, friend.pieces.where(owned: true).count
   end
 
   test "power" do
