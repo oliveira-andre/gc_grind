@@ -75,14 +75,40 @@
   border-left: 1px solid var(--hairline);
 }
 
-/* Dungeons beside progress; anything after them takes the full width. */
+/* Dungeons beside progress, after the artwork when the character has one; the gear takes the full width. */
 @media (min-width: 1000px) {
   .character-page {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 
-  .character-page > :nth-child(n + 3) {
+  .character-page.with-art {
+    grid-template-columns: 320px minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .character-page > .gear {
     grid-column: 1 / -1;
+  }
+}
+
+/* The artwork fills its cell without taking part in the layout: whatever its shape, the cell is as tall as its
+   neighbours on a wide screen and as tall as min-height when the cells are stacked. */
+.art {
+  min-height: 280px;
+  background: radial-gradient(closest-side at 50% 55%, color-mix(in srgb, var(--violet-bright) 14%, transparent), transparent);
+}
+
+.character-art {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: calc(100% - 32px);
+  height: calc(100% - 32px);
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .art {
+    min-height: 240px;
   }
 }
 

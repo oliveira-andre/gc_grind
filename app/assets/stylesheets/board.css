@@ -206,28 +206,40 @@ button.danger:hover {
   }
 }
 
+/* As tall as the icon whether or not the character has one, so that cards in a row keep their lines level. */
 .card-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 44px;
 }
 
 .card-header h2 {
+  display: flex;
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 24px;
   line-height: 28px;
 }
 
-/* As tall as any other control, so the name is easy to hit; the margin keeps that height from taking up room. */
+/* As tall as any other control, so the name is easy to hit. The icon is part of the link. */
 .card-header a {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height);
-  margin: calc((28px - var(--control-height)) / 2) 0;
   color: inherit;
   text-decoration: none;
+}
+
+.card-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  object-fit: cover;
 }
 
 .card-header a:hover {

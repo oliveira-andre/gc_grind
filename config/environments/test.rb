@@ -50,4 +50,7 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Pictures for a character that exists only in tests, so that no test depends on which real ones are in the app.
+  config.assets.paths << Rails.root.join("test/fixtures/files/assets")
 end

@@ -17,7 +17,13 @@
   <% end %>
 </header>
 
-<div class="character-page">
+<% artwork = character_picture(@character, :art, class: "character-art") %>
+<%= tag.div class: [ "character-page", ("with-art" if artwork) ] do %>
+  <% if artwork %>
+    <%# The picture hangs in its cell without taking part in the layout, so a tall one never stretches the row. %>
+    <div class="panel art"><%= artwork %></div>
+  <% end %>
+
   <section class="panel">
     <h2>Dungeons</h2>
     <%= render "characters/dungeons", character: @character, id: dom_id(@character, :dungeons) %>
@@ -26,4 +32,4 @@
   <%= render "characters/details", character: @character %>
 
   <%= render "characters/gear", character: @character %>
-</div>
+<% end %>

@@ -3,17 +3,58 @@ require "application_system_test_case"
 class LayoutSystemTest < ApplicationSystemTestCase
   PHONES = { "a phone" => 390, "a small phone" => 320 }.freeze
 
+  # PICTURED is the one name with pictures in test/fixtures/files/assets, so every check below runs with an icon on the
+  # board and an artwork on the page. That artwork is much taller than it is wide: the shape hardest to fit.
   setup do
-    @ereb = create_character(name: "EREB", position: 1, power_k: 750, dungeons_done: %w[ calnat ])
+    @pictured = create_character(name: "PICTURED", position: 1, power_k: 750, dungeons_done: %w[ calnat ])
     @uno = create_character(name: "UNO", position: 2)
-    own(@ereb, Catalog.piece_keys - %w[ mascara asas ])
+    own(@pictured, Catalog.piece_keys - %w[ mascara asas ])
   end
 
   test "the title is in the middle of the bar on both screens" do
     each_screen { assert_title_centred }
   end
 
+  test "the icon and the artwork arrive in the browser" do
+    visit root_path
+    assert_picture_arrived ".card-icon"
+    visit character_path(@pictured)
+    assert_picture_arrived ".character-art"
+  end
+
+  test "the artwork stays inside its cell" do
+    visit character_path(@pictured)
+    assert_artwork_inside_its_cell
+  end
+
+  # On a wide screen the artwork shares a row with the dungeons and the progress. The gear grid starts below that row,
+  # so a tall artwork must not be what decides how tall it is.
+  test "a tall artwork does not make its row taller than the cells beside it need" do
+    visit character_path(@pictured)
+    assert_selector ".character-art"
+    row, needed = page.evaluate_script(<<~JS)
+      (() => {
+        const art = document.querySelector(".character-art").parentElement
+        const beside = [ ...art.parentElement.children ].filter((cell) => cell !== art && !cell.matches(".gear"))
+        const needs = beside.map((cell) => {
+          const lowest = Math.max(...[ ...cell.children ].map((child) => child.getBoundingClientRect().bottom))
+          return lowest + parseFloat(getComputedStyle(cell).paddingBottom) - cell.getBoundingClientRect().top
+        })
+        return [ art.getBoundingClientRect().height, Math.max(...needs) ]
+      })()
+    JS
+    assert_operator needed, :>, 0
+    assert_in_delta needed, row, 2
+  end
+
   PHONES.each do |name, width|
+    test "the artwork stays inside its cell on #{name}" do
+      on_a_phone(width:) do
+        visit character_path(@pictured)
+        assert_artwork_inside_its_cell
+      end
+    end
+
     test "the title is in the middle of the bar on both screens on #{name}" do
       on_a_phone(width:) { each_screen { assert_title_centred } }
     end
@@ -47,9 +88,33 @@ class LayoutSystemTest < ApplicationSystemTestCase
       visit root_path
       assert_selector "[data-board-target=card]", count: 2
       yield "the board"
-      visit character_path(@ereb)
+      visit character_path(@pictured)
       assert_selector ".gear-table"
       yield "the character's page"
+    end
+
+    # A lazy picture is fetched after the page is shown, so wait for it instead of looking once.
+    def assert_picture_arrived(css)
+      picture = find(css)
+      width = page.document.synchronize do
+        picture.evaluate_script("this.complete ? this.naturalWidth : null") or
+          raise Capybara::ElementNotFound, "#{css} has not been fetched"
+      end
+      assert_operator width, :>, 0, "#{css} was fetched but is not a picture"
+    end
+
+    def assert_artwork_inside_its_cell
+      assert_selector ".character-art"
+      spill, width, height = page.evaluate_script(<<~JS)
+        (() => {
+          const art = document.querySelector(".character-art").getBoundingClientRect()
+          const cell = document.querySelector(".character-art").parentElement.getBoundingClientRect()
+          const spill = Math.max(cell.left - art.left, cell.top - art.top, art.right - cell.right, art.bottom - cell.bottom)
+          return [ spill, art.width, art.height ]
+        })()
+      JS
+      assert_operator spill, :<=, 0, "the artwork spills #{spill}px out of its cell"
+      assert_operator [ width, height ].min, :>=, 150, "the artwork is drawn too small to see: #{width} by #{height}"
     end
 
     # Measures the words themselves: a heading as wide as the bar is "in the middle" wherever its text sits.

@@ -4,7 +4,11 @@
                 data: { board_target: "card", name: character.name.downcase, left: character.dungeons_left,
                         action: "turbo:before-morph-attribute->board#keepHidden" } do %>
   <header class="card-header">
-    <h2><%= link_to character.name, character_path(character) %></h2>
+    <h2>
+      <%= link_to character_path(character) do %>
+        <%= character_picture(character, :icon, class: "card-icon", width: 44, height: 44) %><%= character.name %>
+      <% end %>
+    </h2>
     <p class="card-power"><%= character.power_label %></p>
   </header>
 

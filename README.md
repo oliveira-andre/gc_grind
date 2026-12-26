@@ -75,6 +75,30 @@ The fonts in `app/assets/fonts` are the open faces the reference names: Inter an
 the SIL Open Font License 1.1 (<https://openfontlicense.org>). They are the Latin variable files
 from Fontsource, served by the app itself, so nothing is fetched from another site.
 
+## Character pictures
+
+A character can have two pictures, both files in `app/assets/images/characters`:
+
+| File | Shown |
+| --- | --- |
+| `<name>-icon.png` | small, beside the name on its card |
+| `<name>-art.png` | large, in the first cell of its page |
+
+`<name>` is the character's name as in a web address: lower case, anything but letters and digits
+turned into a hyphen (`AI` is `ai-icon.png`). A character with no such file is shown without a
+picture, so a new character needs none. Any shape of artwork fits: it is drawn whole inside its
+cell and never makes the row taller.
+
+The app serves the files itself, so nothing is fetched from another site. They are lazy: the browser
+fetches a picture only when it is about to be seen and never waits for one to show the page. Their
+addresses carry a fingerprint of the file, so the browser keeps them for good and fetches again only
+when a file changes.
+
+The pictures the player chose are the ones on the Grand Chase wiki (the character list at
+<https://grandchase.fandom.com/pt-br/wiki/Personagens>, and <https://grandchase.fandom.com/wiki/Ereb>
+for Ereb). They are KOG's game art, fine for a private tracker; think again before publishing this
+repository with them in it.
+
 ## Resets
 
 Each reset applies to every character and only marks dungeons as not done. Power, gear, props,
@@ -116,6 +140,8 @@ bin/rails db:seed
 
 The end matters: a character's position on the board is its place in the file, and no two characters
 can share one, so an entry added in the middle is refused ("Position has already been taken").
+
+To give it pictures, add the two files described under "Character pictures".
 
 `name` and `owned` are required (`owned: []` for no gear). Keys must be spelled exactly as in
 `app/models/catalog.rb`; seeding stops at a new character with an unknown one and names it. Seeding

@@ -451,6 +451,15 @@ Builder's calls made while building and reviewing. Each is cheap to change.
   sideways and everything to tap is at least 44px tall. "Using it from
   another device" stays outside what the app sets up; the README says how
   to reach it from a phone.
+- **Character pictures** were asked for after the first use: the small one
+  from the wiki's character list on each card, the large one on the
+  character's page. They are files in the app named after the character
+  (`<name>-icon.png`, `<name>-art.png`), served by the app and fetched
+  lazily; a character without them is shown without. The icon is part of
+  the link on the card. The artwork has its own cell, first on the page,
+  and is drawn whole inside it whatever its shape, so a tall one does not
+  push the gear grid down. Name differences are the wiki's: Holy is Lime,
+  Lupus is Rufus, Rey is Ley, Lin is Rin, Azin is Asin.
 - **Infinite Cycle** was added by the player after the first use, as a second
   tick in the Infinito row. It is not in the sheet, so it starts as "no" for
   everyone. It and 3+ do not depend on each other: either, both or neither
