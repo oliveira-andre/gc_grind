@@ -94,10 +94,16 @@ fetches a picture only when it is about to be seen and never waits for one to sh
 addresses carry a fingerprint of the file, so the browser keeps them for good and fetches again only
 when a file changes.
 
-The pictures the player chose are the ones on the Grand Chase wiki (the character list at
-<https://grandchase.fandom.com/pt-br/wiki/Personagens>, and <https://grandchase.fandom.com/wiki/Ereb>
-for Ereb). They are KOG's game art, fine for a private tracker; think again before publishing this
-repository with them in it.
+The 50 pictures in the app are the ones on the Grand Chase wiki, saved on 2026-12-26: the icon and
+the artwork of each character on <https://grandchase.fandom.com/pt-br/wiki/Personagens>, and Ereb's
+from <https://grandchase.fandom.com/wiki/Ereb>. The design document lists the wiki file behind each
+one. They are as the wiki served them, with two exceptions for Ereb: his artwork is the wiki's own
+800px rendering (the original is 4000px and 6.5 MB), and his icon has its empty margin cut off so
+that it fills its box like the others. They are KOG's game art, fine for a private tracker; think
+again before publishing this repository with them in it.
+
+The wiki's image host turns automated downloads away, so new pictures have to be saved from a
+browser.
 
 ## Resets
 

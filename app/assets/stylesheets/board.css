@@ -237,9 +237,7 @@ button.danger:hover {
   width: 44px;
   height: 44px;
   margin-right: 12px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .card-header a:hover {

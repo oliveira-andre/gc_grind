@@ -17,7 +17,7 @@ class LayoutSystemTest < ApplicationSystemTestCase
 
   test "the icon and the artwork arrive in the browser" do
     visit root_path
-    assert_picture_arrived ".card-icon"
+    assert_picture_arrived "##{dom_id(@pictured, :card)} .card-icon"
     visit character_path(@pictured)
     assert_picture_arrived ".character-art"
   end

@@ -459,7 +459,10 @@ Builder's calls made while building and reviewing. Each is cheap to change.
   the link on the card. The artwork has its own cell, first on the page,
   and is drawn whole inside it whatever its shape, so a tall one does not
   push the gear grid down. Name differences are the wiki's: Holy is Lime,
-  Lupus is Rufus, Rey is Ley, Lin is Rin, Azin is Asin.
+  Lupus is Rufus, Rey is Ley, Lin is Rin, Azin is Asin. Appendix A5 lists
+  the wiki file behind each picture. Ereb is not on the list page; of the
+  two small pictures on his own page the app uses the one drawn like the
+  other icons.
 - **Infinite Cycle** was added by the player after the first use, as a second
   tick in the Infinito row. It is not in the sheet, so it starts as "no" for
   everyone. It and 3+ do not depend on each other: either, both or neither
@@ -689,3 +692,38 @@ Totals to check the import against: UNO 45/72, EREB 66/72, IRIS 39/72, KALLIA 31
 
 The other 19 characters all carry one identical copied template in the sheet (verified identical) and start with no props.
 
+
+### A5. Where each picture came from (saved 2026-12-26)
+
+Files of the Grand Chase wiki: the pt-br wiki's character list for all but
+Ereb, the English wiki's Ereb page for him. Each is kept as the wiki's image
+host served it, except Ereb's two: `Awakening Ereb 2.png` is the wiki's 800px
+rendering of a 4000px original, and `Erebj.png` has its empty margin cut off.
+
+| Character | Icon (`<name>-icon.png`) | Artwork (`<name>-art.png`) |
+| --- | --- | --- |
+| EREB | `Erebj.png` | `Awakening Ereb 2.png` |
+| UNO | `Ui character gc classic Uno 1.png` | `Uno01.png` |
+| IRIS | `Ui character gc classic Iris.png` | `Iris - Arte Base copyright.png` |
+| KALLIA | `Ui character gc classic Kallia 1.png` | `Kallia - Arte Base copyright.png` |
+| MARI | `Ui character gc classic Mari 1.png` | `Mari0.png` |
+| VEIGAS | `Ui character gc classic Veigas 1.png` | `Beigas.png` |
+| AI | `Ui character gc classic Ai 1.png` | `AI - ARTE BASE.png` |
+| DECANE | `Ui character gc classic Decane 1.png` | `Decane - Arte Base 2.png` |
+| ELESIS | `Ui character gc classic Elesis 1.png` | `Elestance.png` |
+| LIRE | `Ui character gc classic Lire 1.png` | `Lire8.png` |
+| ARME | `Ui character gc classic Arme 1.png` | `Arme17.png` |
+| SIEGHART | `Ui character gc classic Sieghart 1.png` | `Sieghart5.png` |
+| JIN | `Ui character gc classic Jin 1.png` | `Jin stand.png` |
+| LASS | `Ui character gc classic Lass 1.png` | `Las14.png` |
+| DIO | `Ui character gc classic Dio 1.png` | `Dio13.png` |
+| ZERO | `Ui character gc classic Zero 1.png` | `Zero8.png` |
+| LUPUS | `Ui character gc classic Lupus 1.png` | `Lupus6.png` |
+| HOLY | `Ui character gc classic Holy 1.png` | `Lime2.png` |
+| REY | `Ui character gc classic Rey 1.png` | `Ray2.png` |
+| AMY | `Ui character gc classic Amy 1.png` | `Amy6.png` |
+| RONAN | `Ui character gc classic Ronan 1.png` | `Ronan8.png` |
+| RYAN | `Ui character gc classic Ryan 1.png` | `Ryan10.png` |
+| AZIN | `Ui character gc classic Asin 1.png` | `Asin2.png` |
+| LIN | `Ui character gc classic Lin 1.png` | `Rin4.png` |
+| EDEL | `Ui character gc classic Edel 1.png` | `Edel1.png` |
