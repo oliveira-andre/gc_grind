@@ -112,6 +112,40 @@ class SheetImportTest < ActiveSupport::TestCase
     assert_equal ALL_GEAR - %w[ brinco piercing ], uno["owned"].select { |_, had| had }.keys.sort_by { |key| Catalog.piece_keys.index(key) }
   end
 
+  # The file comes from whoever can reach the app: what it can make the reading say and keep is bounded.
+  test "text far longer than anything the sheet says is quoted short, and is no word the reader knows" do
+    long = "FALTA #{"x" * 500}"
+    reading = read({ name: "UNO", grade: long, renak: long, mascara: long })
+    assert_equal [ "AT+Farm GeralMissões, K2: “FALTA #{"x" * 31}...” is not one of Falta, Em progresso, Épicos, Dimensional and Caos",
+                   "AT+Farm GeralMissões, O6: “FALTA #{"x" * 31}...” is neither OK nor FALTA or X" ], reading.problems
+    assert_equal true, reading.characters["UNO"]["owned"]["mascara"]
+    assert reading.problems.all? { |line| line.size < 200 }
+  end
+
+  test "past a number of cells that cannot be read, the rest are counted and not listed" do
+    reading = stub_const(SheetImport, :PROBLEMS_LIMIT, 3) do
+      read(*(1..5).map { |index| { name: "C#{index}", power: "a lot", grade: "MÍTICO" } })
+    end
+    assert_equal [ "AT+Farm GeralMissões, A2: “a lot” is not a power, like >1300K",
+                   "AT+Farm GeralMissões, K2: “MÍTICO” is not one of Falta, Em progresso, Épicos, Dimensional and Caos",
+                   "AT+Farm GeralMissões, A3: “a lot” is not a power, like >1300K",
+                   "And 7 more cells that could not be read." ], reading.problems
+  end
+
+  test "past a number of characters no sheet of the game has, the rest are not read" do
+    reading = stub_const(SheetImport, :CHARACTERS_LIMIT, 2) do
+      read({ name: "A", power: ">1K" }, { name: "B", power: ">2K" }, { name: "C", power: ">3K" }, { name: "D" })
+    end
+    assert_equal %w[ A B ], reading.characters.keys
+    assert_equal [ 1, 2 ], reading.characters.values.map { |said| said["power_k"] }
+    assert_equal [ "The sheet has more than 2 characters: the ones after B are not read" ], reading.problems
+  end
+
+  test "a tab with a very long name is named short" do
+    reading = read({ name: "UNO", power: "a lot" }, main_tab: "T#{"a" * 300}")
+    assert_equal [ "T#{"a" * 36}..., A2: “a lot” is not a power, like >1300K" ], reading.problems
+  end
+
   test "props that cannot be read are named and that piece is left out" do
     workbook = player_sheet({ name: "UNO", props: { "Elmo" => "TTTTT" } })
     sheets = Xlsx.read(workbook)

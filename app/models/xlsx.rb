@@ -15,8 +15,10 @@ class Xlsx
   PART_LIMIT = 5.megabytes      # what one part may unpack to
   WORKBOOK_LIMIT = 15.megabytes # what all the parts read may unpack to together
   SHEETS_LIMIT = 20
-  CELLS_LIMIT = 100_000         # cells with something in them, over all the tabs
+  CELLS_LIMIT = 50_000          # cells with something in them, over all the tabs
   CELL_LIMIT = 32_767           # characters in one cell: Excel's own limit
+  # A cell's place: up to three letters and seven digits, as far as a spreadsheet goes (XFD1048576).
+  PLACE = /\A([A-Z]{1,3})([1-9]\d{0,6})\z/
 
   class Sheet
     attr_reader :name, :hidden
@@ -93,7 +95,7 @@ class Xlsx
         next if value.blank?
 
         raise Unreadable if (@cells += 1) > CELLS_LIMIT
-        column, row = cell["r"].to_s.match(/\A([A-Z]+)(\d+)\z/)&.captures || raise(Unreadable)
+        column, row = cell["r"].to_s.match(PLACE)&.captures || raise(Unreadable)
         (rows[row.to_i] ||= {})[column] = value
       end
     end

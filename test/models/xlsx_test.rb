@@ -131,6 +131,21 @@ class XlsxTest < ActiveSupport::TestCase
     stub_const(Xlsx, :CELLS_LIMIT, 3) { assert_raises(Xlsx::Unreadable) { Xlsx.read(path) } }
   end
 
+  test "a cell placed beyond the last column or row a spreadsheet has is refused" do
+    main = XlsxFile::NAMESPACE
+    workbook = lambda do |ref|
+      zip_file(
+        "xl/workbook.xml" => %(<workbook xmlns="#{main}" xmlns:r="#{XlsxFile::RELATIONSHIPS}"><sheets><sheet name="N" sheetId="1" r:id="rId1"/></sheets></workbook>),
+        "xl/_rels/workbook.xml.rels" => %(<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>),
+        "xl/worksheets/sheet1.xml" => %(<worksheet xmlns="#{main}"><sheetData><row r="1"><c r="#{ref}"><v>7</v></c></row></sheetData></worksheet>))
+    end
+
+    assert_equal "7", Xlsx.read(workbook.call("XFD1048576")).first.cell("XFD", 1_048_576)
+    [ "AAAA1", "A#{"9" * 8}", "#{"Z" * 500}1", "A0", "a1", "A", "7" ].each do |ref|
+      assert_raises(Xlsx::Unreadable, ref) { Xlsx.read(workbook.call(ref)) }
+    end
+  end
+
   test "text used by many cells is kept once" do
     sheet = Xlsx.read(xlsx_file({ "Geral" => { "A1" => " FALTA ", "A2" => " FALTA ", "B7" => " FALTA " } })).first
     cells = [ sheet.cell("A", 1), sheet.cell("A", 2), sheet.cell("B", 7) ]
