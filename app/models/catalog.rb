@@ -61,7 +61,9 @@ module Catalog
 
   TIERS = [
     [ "falta", "Falta" ],
-    [ "lendario", "Lendário" ],
+    [ "em_progresso", "Em progresso" ],
+    [ "epicos", "Épicos" ],
+    [ "dimensional", "Dimensional" ],
     [ "caos", "Caos" ]
   ].map { |key, label| Entry.new(key:, label:) }.freeze
 

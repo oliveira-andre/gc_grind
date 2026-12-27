@@ -117,12 +117,15 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     visit character_path(@ereb)
     click_button "Renak"
     assert_selector "button[aria-pressed=true]", text: "Renak"
-    click_button "Lendário"
-    assert_selector "button[aria-pressed=true]", text: "Lendário"
+    click_button "Em progresso"
+    assert_selector "button[aria-pressed=true]", text: "Em progresso"
+    click_button "Dimensional"
+    assert_selector "button[aria-pressed=true]", text: "Dimensional"
+    assert_selector "button[aria-pressed=false]", text: "Em progresso"
     click_button "TOD"
     assert_selector "##{dom_id(@ereb, :dungeons)} button[aria-pressed=true]", text: "TOD"
     @ereb.reload
-    assert_equal [ %w[ renak ], "lendario", %w[ tod ] ], [ @ereb.titles, @ereb.tier, @ereb.dungeons_done ]
+    assert_equal [ %w[ renak ], "dimensional", %w[ tod ] ], [ @ereb.titles, @ereb.tier, @ereb.dungeons_done ]
   end
 
   test "enter saves too" do

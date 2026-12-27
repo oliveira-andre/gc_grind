@@ -73,7 +73,7 @@ Per character. Labels are the player's own words from the sheet.
 | Power ("ATAK TOTAL") | whole number of thousands, shown as `750K` | never |
 | Daily dungeons: TOD, Calnat | done / not done, each | **Reset daily, Reset all** |
 | Weekly dungeons: Abissal, Ilusões, Void 1/2/3, Void 4 | done / not done, each | **Reset weekly, Reset all** |
-| Lendário/Caos | Falta, Lendário or Caos | never |
+| Brinco/Piercing (at first "Lendário/Caos": Falta, Lendário or Caos) | Falta, Em progresso, Épicos, Dimensional or Caos | never |
 | Infinito 3+ | yes / no | never |
 | Infinito: Infinite Cycle | yes / no, apart from 3+ | never |
 | Frag Infinito | a whole number, or empty | never |
@@ -616,7 +616,8 @@ The builder made these from the sheet alone. Each is cheap to change.
    so those two join the other 13 pieces. Cristais Missões is a yes / no.
    None of the three is cleared by any reset.
 2. **Lendário/Caos** is a three-way choice (Falta, Lendário, Caos) and is
-   not cleared by any reset.
+   not cleared by any reset. (Settled on 2026-12-27: the player chose the
+   second sheet's grades instead. See "Importing the spreadsheet".)
 3. **The container and the Mac keep separate progress.** If the player
    wants one shared database instead, the compose file changes.
 4. **Props are imported for six characters, not three.** The player named
