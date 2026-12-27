@@ -7,7 +7,7 @@ class ResetsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "each scope resets its dungeons and returns to the board saying so" do
-    { "daily" => [ "Daily dungeons reset for all 2 characters.", %w[ ilusoes void_123 void_4 ] ],
+    { "daily" => [ "Daily dungeons reset for all 2 characters.", %w[ abissal ilusoes void_123 void_4 ] ],
       "weekly" => [ "Weekly dungeons reset for all 2 characters.", %w[ calnat tod ] ],
       "all" => [ "All dungeons reset for all 2 characters.", [] ] }.each do |scope, (notice, left_done)|
       @ereb.update!(dungeons_done: Catalog.dungeon_keys)
@@ -32,7 +32,7 @@ class ResetsControllerTest < ActionDispatch::IntegrationTest
     get root_path
     { "daily" => [ "Reset daily", "1d", "Reset the daily dungeons (TOD, Calnat) for all 2 characters? " \
                                          "Weekly dungeons, power, gear and props are not affected." ],
-      "weekly" => [ "Reset weekly", "1w", "Reset the weekly dungeons (Ilusões, Void 1/2/3, Void 4) for all 2 characters? " \
+      "weekly" => [ "Reset weekly", "1w", "Reset the weekly dungeons (Abissal, Ilusões, Void 1/2/3, Void 4) for all 2 characters? " \
                                            "Daily dungeons, power, gear and props are not affected." ],
       "all" => [ "Reset all", "", "Reset all daily and weekly dungeons for all 2 characters? " \
                                    "Power, gear and props are not affected." ] }.each do |scope, (name, shown, question)|

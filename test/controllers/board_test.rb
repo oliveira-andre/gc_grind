@@ -18,12 +18,14 @@ class BoardTest < ActionDispatch::IntegrationTest
 
   test "a card shows power, dungeons left, missing gear and props" do
     get root_path
-    assert_select "##{dom_id(@ereb, :card)}[data-name=ereb][data-left='1']" do
+    assert_select "##{dom_id(@ereb, :card)}[data-name=ereb][data-left='2']" do
       assert_select "*", text: /750K/
       assert_select "[data-period=daily]", text: /Today · 1 left/
-      assert_select "[data-period=weekly]", text: /This week · 0 left/
+      assert_select "[data-period=weekly]", text: /This week · 1 left/
       assert_select "[data-period=daily] button[aria-pressed=true]", text: "Calnat"
       assert_select "[data-period=daily] button[aria-pressed=false]", text: "TOD"
+      assert_equal [ "Abissal", "Ilusões", "Void 1/2/3", "Void 4" ], css_select("##{dom_id(@ereb, :card)} [data-period=weekly] button").map { |button| button.text.strip }
+      assert_select "[data-period=weekly] button[aria-pressed=false]", text: "Abissal"
       assert_select "[data-period=weekly] button[aria-pressed=true]", 3
       assert_select "*", text: /Gear\s+13\/15/
       assert_select "*", text: /missing: Máscara, Asas/
@@ -34,7 +36,7 @@ class BoardTest < ActionDispatch::IntegrationTest
   test "the summary adds everyone up" do
     get root_path
     assert_select "#summary [data-stat=daily]", text: /Daily left\s+3\/4/
-    assert_select "#summary [data-stat=weekly]", text: /Weekly left\s+3\/6/
+    assert_select "#summary [data-stat=weekly]", text: /Weekly left\s+5\/8/
     assert_select "#summary [data-stat=props]", text: /Props\s+0\/144/
     assert_select "#summary [data-stat=pieces]", text: /Pieces at 100%\s+0\/30/
   end
