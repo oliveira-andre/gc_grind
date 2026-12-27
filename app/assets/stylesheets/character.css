@@ -259,6 +259,19 @@
   margin-right: auto;
 }
 
+/* How many props a piece holds, in a line under the totals. */
+.gear-rule {
+  max-width: 72ch;
+  margin: -8px 0 20px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.gear > .refused {
+  margin-bottom: 20px;
+}
+
 /* Isolated: the layer of the sticky column counts only inside this box. */
 .gear-scroll {
   isolation: isolate;
@@ -270,7 +283,7 @@
 /* Equal columns. On a phone the minimum width leaves the edge of the next column in view, a hint that there is more. */
 .gear-table {
   width: 100%;
-  min-width: 590px;
+  min-width: 672px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -292,8 +305,9 @@
   vertical-align: middle;
 }
 
+/* As wide as the longest name, Tornozeleira, needs. */
 .gear-table thead th:first-child {
-  width: 100px;
+  width: 112px;
 }
 
 /* Stays in view when the grid is scrolled sideways. */
@@ -358,6 +372,21 @@
 
 .tick:hover {
   box-shadow: inset 0 0 0 1px var(--ink-subtle);
+}
+
+/* A prop out of reach: every slot of its piece is taken, so the box fades until another prop is unticked. */
+.tick:disabled {
+  cursor: not-allowed;
+}
+
+.tick:disabled::before {
+  border-style: dashed;
+  border-color: var(--ink-muted);
+  opacity: 0.55;
+}
+
+.tick:disabled:hover {
+  box-shadow: none;
 }
 
 /* Inside the button: the scrolling box would cut off an outline around it. */

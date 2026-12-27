@@ -24,10 +24,18 @@ class CatalogTest < ActiveSupport::TestCase
     assert_equal 72, Catalog.props_per_character
   end
 
-  test "back attack does not exist on anel, brinco and piercing" do
-    assert_equal %w[ acerto_critico dano_critico ataque ataque_especial back_attack ], Catalog.prop_keys_for("elmo")
+  test "mp is a prop of every piece that has props; back attack does not exist on anel, brinco and piercing" do
+    assert_equal %w[ acerto_critico dano_critico ataque ataque_especial back_attack mp ], Catalog.prop_keys_for("elmo")
     %w[ anel brinco piercing ].each do |key|
-      assert_equal %w[ acerto_critico dano_critico ataque ataque_especial ], Catalog.prop_keys_for(key)
+      assert_equal %w[ acerto_critico dano_critico ataque ataque_especial mp ], Catalog.prop_keys_for(key)
+    end
+    assert_equal "MP", Catalog::PROPS.last.label
+  end
+
+  test "a piece holds one prop fewer than it can choose from, so mp adds a choice and not a prop to have" do
+    assert_equal [ 5, 4, 0, 0 ], %w[ elmo anel colar cinto ].map { |key| Catalog.slots_for(key) }
+    Catalog.pieces_with_props.each do |piece|
+      assert_equal Catalog.prop_keys_for(piece.key).size - 1, piece.slots, piece.key
     end
     assert_equal 72, Catalog.props_per_character
   end

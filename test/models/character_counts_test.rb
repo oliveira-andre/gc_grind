@@ -36,6 +36,21 @@ class CharacterCountsTest < ActiveSupport::TestCase
       [ @character.props_count, @character.props_total, @character.complete_pieces_count ]
   end
 
+  test "mp in the place of another prop changes no total: 72 props a character, a full piece at 100%" do
+    set_props(@character, "elmo", %w[ acerto_critico dano_critico ataque ataque_especial mp ])
+    set_props(@character, "anel", %w[ acerto_critico dano_critico ataque mp ])
+    assert_equal [ 9, 72, 2 ],
+      [ @character.props_count, @character.props_total, @character.complete_pieces_count ]
+  end
+
+  test "a character with every piece full has all 72 props, with or without mp" do
+    Catalog.pieces_with_props.each do |piece|
+      set_props(@character, piece.key, Catalog.prop_keys_for(piece.key).last(piece.slots))
+    end
+    assert_equal [ 72, 72, 15 ],
+      [ @character.props_count, @character.props_total, @character.complete_pieces_count ]
+  end
+
   test "a piece whose kind left the lists is skipped everywhere" do
     Piece.where(character: @character, kind: "elmo").update_all(kind: "cinto")
     @character.reload

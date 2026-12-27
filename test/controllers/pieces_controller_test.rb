@@ -3,6 +3,8 @@ require "test_helper"
 class PiecesControllerTest < ActionDispatch::IntegrationTest
   include ActionView::RecordIdentifier
 
+  BEST_FIVE = %w[ acerto_critico dano_critico ataque ataque_especial back_attack ].freeze
+
   setup do
     @ereb = create_character
     @elmo = @ereb.pieces.find_by!(kind: "elmo")
@@ -36,10 +38,76 @@ class PiecesControllerTest < ActionDispatch::IntegrationTest
     get character_path(@ereb)
     assert_equal Catalog::PIECES.map(&:label),
       css_select("##{dom_id(@ereb, :gear)} tbody th[scope=row]").map { |cell| cell.text.strip }
-    assert_select "##{dom_id(@elmo)} form[action*='/props/']", 5
-    assert_select "##{dom_id(@anel)} form[action*='/props/']", 4
+    assert_select "##{dom_id(@elmo)} form[action*='/props/']", 6
+    assert_select "##{dom_id(@anel)} form[action*='/props/']", 5
     assert_select "##{dom_id(@anel)} button[title=?]", "Anel: Ataque"
+    assert_select "##{dom_id(@anel)} button[title=?]", "Anel: MP"
     assert_select "##{dom_id(@anel)} button[title=?]", "Anel: Back Attack", 0
+    assert_equal [ "Piece", "Have", "Acerto Crítico", "Dano Crítico", "Ataque", "Ataque Especial", "Back Attack", "MP", "Props" ],
+      css_select("##{dom_id(@ereb, :gear)} thead th").map { |cell| cell.text.strip }
+    assert_select "##{dom_id(@ereb, :gear)} button[disabled]", 0
+  end
+
+  test "the gear says how many props a piece holds" do
+    get character_path(@ereb)
+    assert_select "##{dom_id(@ereb, :gear)} .gear-rule",
+      text: "A piece holds up to 5 props (4 on Anel, Brinco and Piercing): with that many it is at 100%. " \
+            "To pick another, untick one first."
+  end
+
+  test "MP is ticked like any prop" do
+    post toggle_prop_piece_path(@anel, key: "mp"), as: :turbo_stream
+    assert_response :success
+    assert_equal %w[ mp ], @anel.reload.props
+    assert_includes response.body, "1/4"
+    assert_includes response.body, "1/72"
+  end
+
+  test "a piece that holds all it can is at 100% and the prop left over cannot be ticked" do
+    set_props(@ereb, "elmo", BEST_FIVE)
+    set_props(@ereb, "anel", %w[ acerto_critico dano_critico ataque mp ])
+    get character_path(@ereb)
+    assert_select "##{dom_id(@elmo)}.piece-complete .piece-count", text: "5/5"
+    assert_select "##{dom_id(@anel)}.piece-complete .piece-count", text: "4/4"
+    assert_select "##{dom_id(@ereb, :gear)}", text: /9\/72/
+    assert_select "##{dom_id(@ereb, :gear)} button[disabled]", 2
+    assert_select "##{dom_id(@elmo)} button[disabled][aria-pressed=false][aria-label=?][title=?]", "Elmo: MP",
+                  "Elmo: MP. Elmo already holds 5 props, untick one first."
+    assert_select "##{dom_id(@anel)} button[disabled][aria-pressed=false][aria-label=?][title=?]", "Anel: Ataque Especial",
+                  "Anel: Ataque Especial. Anel already holds 4 props, untick one first."
+    assert_select "##{dom_id(@elmo)} button[aria-pressed=true]:not([disabled])", 5
+  end
+
+  test "a tick for one prop too many is refused, says why and shows what is stored" do
+    set_props(@ereb, "elmo", BEST_FIVE)
+    post toggle_prop_piece_path(@elmo, key: "mp"), params: { on: true }, as: :turbo_stream
+    assert_response :unprocessable_content
+    assert_equal BEST_FIVE, @elmo.reload.props
+    assert_select "turbo-stream[action=replace][target=?]", dom_id(@ereb, :gear)
+    assert_includes response.body, "Not saved: Elmo already holds 5 props, untick one first."
+    assert_includes response.body, "<strong>5/72</strong>"
+    assert_includes response.body, ">5/5</td>"
+  end
+
+  test "the refusal is gone after the next tick that is saved" do
+    set_props(@ereb, "elmo", BEST_FIVE)
+    post toggle_prop_piece_path(@elmo, key: "mp"), params: { on: true }, as: :turbo_stream
+    post toggle_prop_piece_path(@elmo, key: "back_attack"), params: { on: false }, as: :turbo_stream
+    assert_response :success
+    assert_not_includes response.body, "Not saved"
+    post toggle_prop_piece_path(@elmo, key: "mp"), params: { on: true }, as: :turbo_stream
+    assert_response :success
+    assert_equal (BEST_FIVE - %w[ back_attack ] + %w[ mp ]).sort, @elmo.reload.props.sort
+    assert_includes response.body, "5/5"
+  end
+
+  test "without Turbo a refused tick goes back to the page with the reason" do
+    set_props(@ereb, "elmo", BEST_FIVE)
+    post toggle_prop_piece_path(@elmo, key: "mp"), params: { on: true }
+    assert_redirected_to character_path(@ereb)
+    follow_redirect!
+    assert_select "#flash", text: "Not saved: Elmo already holds 5 props, untick one first."
+    assert_equal BEST_FIVE, @elmo.reload.props
   end
 
   test "ticking Have" do

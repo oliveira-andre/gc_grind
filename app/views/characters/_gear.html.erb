@@ -1,10 +1,16 @@
-<%# locals: (character:) -%>
+<%# locals: (character:, refused: nil) -%>
 <%= tag.section id: dom_id(character, :gear), class: "panel gear" do %>
   <header class="gear-header">
     <h2 id="gear-heading">Gear and props</h2>
     <p>Gear <strong><%= character.gear_count %>/<%= character.gear_total %></strong></p>
     <p>Props <strong><%= character.props_count %>/<%= character.props_total %></strong></p>
   </header>
+
+  <p class="gear-rule"><%= props_rule %></p>
+
+  <% if refused %>
+    <p class="refused" role="alert">Not saved: <%= refused %>.</p>
+  <% end %>
 
   <div class="gear-scroll">
     <table class="gear-table" aria-labelledby="gear-heading">
@@ -32,8 +38,11 @@
                 <% if piece.applicable_props.include?(prop) %>
                   <% name = "#{piece.label}: #{prop.label}" %>
                   <% on = piece.prop?(prop.key) %>
+                  <%# Every slot of the piece is taken: this one waits for another to be unticked. %>
+                  <% out_of_reach = !on && piece.full? %>
                   <%= button_to toggle_prop_piece_path(piece, key: prop.key), params: { on: !on }, class: "tick",
-                                title: name, aria: { label: name, pressed: on } do %><% end %>
+                                disabled: out_of_reach, title: out_of_reach ? "#{name}. #{piece.full_message}." : name,
+                                aria: { label: name, pressed: on } do %><% end %>
                 <% else %>
                   —
                 <% end %>

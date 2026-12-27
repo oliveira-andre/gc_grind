@@ -47,7 +47,19 @@ class LayoutSystemTest < ApplicationSystemTestCase
     assert_in_delta needed, row, 2
   end
 
+  test "every piece's name fits in its cell of the grid" do
+    visit character_path(@pictured)
+    assert_piece_names_fit
+  end
+
   PHONES.each do |name, width|
+    test "every piece's name fits in its cell of the grid on #{name}" do
+      on_a_phone(width:) do
+        visit character_path(@pictured)
+        assert_piece_names_fit
+      end
+    end
+
     test "the artwork stays inside its cell on #{name}" do
       on_a_phone(width:) do
         visit character_path(@pictured)
@@ -91,6 +103,21 @@ class LayoutSystemTest < ApplicationSystemTestCase
       visit character_path(@pictured)
       assert_selector ".gear-table"
       yield "the character's page"
+    end
+
+    # Measures the words themselves against the cell without its padding.
+    def assert_piece_names_fit
+      assert_selector ".gear-table tbody th", count: Catalog::PIECES.size
+      assert_empty page.evaluate_script(<<~JS), "too long for the first column"
+        [ ...document.querySelectorAll(".gear-table tbody th") ].flatMap((cell) => {
+          const words = document.createRange()
+          words.selectNodeContents(cell)
+          const style = getComputedStyle(cell)
+          const room = cell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+          const width = words.getBoundingClientRect().width
+          return width > room + 0.5 ? [ `${cell.textContent.trim()} ${width.toFixed(1)}px in ${room}px` ] : []
+        })
+      JS
     end
 
     # A lazy picture is fetched after the page is shown, so wait for it instead of looking once.
