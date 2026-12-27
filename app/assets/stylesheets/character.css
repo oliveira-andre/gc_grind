@@ -196,10 +196,13 @@
   line-height: 15px;
 }
 
-/* One of these at a time, as the design's tabs: a dark bar, the chosen one in white over a violet line. */
+/* One of these at a time, as the design's tabs: a dark bar, the chosen one in white over a violet line. Where the
+   bar is wider than its place, as on a phone, the tabs go on to a second line inside it. */
 .options {
   display: inline-flex;
+  flex-wrap: wrap;
   justify-self: start;
+  max-width: 100%;
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
   background: var(--surface);

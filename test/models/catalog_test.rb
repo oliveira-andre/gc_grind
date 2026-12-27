@@ -42,8 +42,8 @@ class CatalogTest < ActiveSupport::TestCase
 
   test "titles and tiers" do
     assert_equal %w[ renak incubadora harkyon vazio_1 ], Catalog.title_keys
-    assert_equal %w[ falta lendario caos ], Catalog.tier_keys
-    assert_equal "Lendário", Catalog::TIERS.find { |tier| tier.key == "lendario" }.label
+    assert_equal %w[ falta em_progresso epicos dimensional caos ], Catalog.tier_keys
+    assert_equal [ "Falta", "Em progresso", "Épicos", "Dimensional", "Caos" ], Catalog::TIERS.map(&:label)
   end
 
   test "unknown keys are nil or empty, never an error" do

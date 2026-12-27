@@ -38,8 +38,11 @@ class CharacterPageTest < ActionDispatch::IntegrationTest
     get character_path(@ereb)
     assert_select "##{dom_id(@ereb, :details)}" do
       assert_select "input[name='character[power_k]'][value='750']"
+      assert_select "#tier-label", text: "Brinco/Piercing"
+      assert_equal [ "Falta", "Em progresso", "Épicos", "Dimensional", "Caos" ],
+        css_select("[aria-labelledby=tier-label] button").map { |button| button.text.strip }
       assert_select "button[aria-pressed=true]", text: "Caos"
-      assert_select "button[aria-pressed=false]", text: "Lendário"
+      assert_select "button[aria-pressed=false]", text: "Dimensional"
       assert_select "button[aria-pressed=true]", text: "Vazio 1"
       assert_select "button[aria-pressed=false]", text: "Renak"
     end
@@ -74,14 +77,20 @@ class CharacterPageTest < ActionDispatch::IntegrationTest
   end
 
   test "tier, infinito 3+ and missões" do
-    save(tier: "lendario")
+    Catalog.tier_keys.each do |tier|
+      save(tier:)
+      assert_equal tier, @ereb.reload.tier
+    end
+    save(tier: "dimensional")
     save(infinito_3: "true")
     save(cristais_missoes: "true")
-    assert_equal [ "lendario", true, true ],
+    assert_equal [ "dimensional", true, true ],
       [ @ereb.reload.tier, @ereb.infinito_3, @ereb.cristais_missoes ]
-    save(tier: "mitico")
-    assert_response :unprocessable_content
-    assert_equal "lendario", @ereb.reload.tier
+    [ "mitico", "lendario" ].each do |gone|
+      save(tier: gone)
+      assert_response :unprocessable_content
+    end
+    assert_equal "dimensional", @ereb.reload.tier
   end
 
   test "infinite cycle is saved apart from infinito 3+" do
