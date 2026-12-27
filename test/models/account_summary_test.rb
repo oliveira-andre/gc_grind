@@ -6,6 +6,7 @@ class AccountSummaryTest < ActiveSupport::TestCase
     uno = create_character(name: "UNO", position: 2)
     set_props(ereb, "anel", %w[ acerto_critico dano_critico ataque ataque_especial ])
     set_props(uno, "elmo", %w[ ataque ])
+    own(uno, %w[ colar tornozeleira ]) # Gear without props: not among the pieces that can be at 100%.
 
     summary = AccountSummary.new(Character.ordered.includes(:pieces))
 

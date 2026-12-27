@@ -13,6 +13,6 @@ class AccountSummary
     @props_count = characters.sum(&:props_count)
     @props_total = characters.sum(&:props_total)
     @complete_pieces = characters.sum(&:complete_pieces_count)
-    @pieces_total = characters.sum(&:gear_total)
+    @pieces_total = characters.size * Catalog.pieces_with_props.size
   end
 end

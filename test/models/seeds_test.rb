@@ -9,9 +9,9 @@ class SeedsTest < ActiveSupport::TestCase
 
   def find(name) = Profile.named("b1gb0ss").characters.includes(:pieces).find_by!(name: name)
 
-  test "imports the 25 characters in the wiki's order, each with 15 pieces" do
+  test "imports the 25 characters in the wiki's order, each with 17 pieces" do
     assert_equal NAMES, Character.ordered.pluck(:name)
-    assert_equal 375, Piece.count
+    assert_equal 425, Piece.count
     assert_equal (1..25).to_a, Character.ordered.pluck(:position)
   end
 
@@ -60,7 +60,7 @@ class SeedsTest < ActiveSupport::TestCase
 
   test "gear" do
     assert_equal 13, find("EREB").gear_count
-    assert_equal %w[ Máscara Asas ], find("EREB").missing_pieces.map(&:label)
+    assert_equal %w[ Máscara Asas Colar Tornozeleira ], find("EREB").missing_pieces.map(&:label)
     assert_equal [ 15, 3, 2 ], %w[ UNO SIEGHART RYAN ].map { |name| find(name).gear_count }
   end
 
@@ -81,7 +81,7 @@ class SeedsTest < ActiveSupport::TestCase
 
     Rails.application.load_seed
 
-    assert_equal [ 25, 375 ], [ Character.count, Piece.count ]
+    assert_equal [ 25, 425 ], [ Character.count, Piece.count ]
     ereb = find("EREB")
     assert_equal 999, ereb.power_k
     assert ereb.dungeon_done?("tod")

@@ -9,11 +9,19 @@ class CatalogTest < ActiveSupport::TestCase
     assert_equal [ :weekly, :weekly ], [ Catalog.dungeon("void_4").period, Catalog.dungeon("abissal").period ]
   end
 
-  test "fifteen pieces in the order of the props tab" do
-    assert_equal %w[ elmo cota calca luva bota capa arma diadema mascara asas facas escudo anel brinco piercing ],
+  test "seventeen pieces: the fifteen of the props tab in its order, then colar and tornozeleira" do
+    assert_equal %w[ elmo cota calca luva bota capa arma diadema mascara asas facas escudo anel brinco piercing
+                     colar tornozeleira ],
       Catalog.piece_keys
     assert_equal "Máscara", Catalog.piece("mascara").label
     assert_equal "Calça", Catalog.piece("calca").label
+    assert_equal %w[ Colar Tornozeleira ], %w[ colar tornozeleira ].map { |key| Catalog.piece(key).label }
+  end
+
+  test "colar and tornozeleira have no props, so the props of a character stay 72 on 15 pieces" do
+    %w[ colar tornozeleira ].each { |key| assert_equal [], Catalog.prop_keys_for(key) }
+    assert_equal Catalog.piece_keys - %w[ colar tornozeleira ], Catalog.pieces_with_props.map(&:key)
+    assert_equal 72, Catalog.props_per_character
   end
 
   test "back attack does not exist on anel, brinco and piercing" do

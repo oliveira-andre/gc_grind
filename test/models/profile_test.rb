@@ -47,7 +47,7 @@ class ProfileTest < ActiveSupport::TestCase
     assert_equal [ Catalog.character_names, (1..25).to_a ],
       [ profile.characters.ordered.pluck(:name), profile.characters.ordered.pluck(:position) ]
     assert_equal [ [ 0, [], "falta" ] ], profile.characters.pluck(:power_k, :dungeons_done, :tier).uniq
-    assert_equal [ 375, 0 ], [ profile.pieces.count, profile.pieces.where(owned: true).count ]
+    assert_equal [ 425, 0 ], [ profile.pieces.count, profile.pieces.where(owned: true).count ]
   end
 
   test "a profile that cannot be started leaves nothing behind and says why" do

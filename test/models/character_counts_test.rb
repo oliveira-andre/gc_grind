@@ -19,9 +19,16 @@ class CharacterCountsTest < ActiveSupport::TestCase
   end
 
   test "gear" do
-    assert_equal [ 3, 15 ], [ @character.gear_count, @character.gear_total ]
-    assert_equal %w[ Cota Calça Luva Bota Capa Diadema Máscara Asas Facas Escudo Brinco Piercing ],
+    assert_equal [ 3, 17 ], [ @character.gear_count, @character.gear_total ]
+    assert_equal %w[ Cota Calça Luva Bota Capa Diadema Máscara Asas Facas Escudo Brinco Piercing Colar Tornozeleira ],
       @character.missing_pieces.map(&:label)
+  end
+
+  test "colar and tornozeleira count as gear and never as props or pieces at 100%" do
+    own(@character, %w[ colar tornozeleira ])
+    assert_equal [ 5, 17 ], [ @character.gear_count, @character.gear_total ]
+    assert_equal [ 7, 72, 1 ],
+      [ @character.props_count, @character.props_total, @character.complete_pieces_count ]
   end
 
   test "props" do

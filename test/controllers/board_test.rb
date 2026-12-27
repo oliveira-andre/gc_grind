@@ -7,7 +7,7 @@ class BoardTest < ActionDispatch::IntegrationTest
     @ereb = create_character(name: "EREB", position: 2, power_k: 750,
                              dungeons_done: %w[ calnat ilusoes void_123 void_4 ])
     @uno = create_character(name: "UNO", position: 1, power_k: 1200)
-    own(@ereb, Catalog.piece_keys - %w[ mascara asas ])
+    own(@ereb, Catalog.piece_keys - %w[ mascara asas tornozeleira ])
   end
 
   test "lists every character in position order" do
@@ -27,8 +27,8 @@ class BoardTest < ActionDispatch::IntegrationTest
       assert_equal [ "Abissal", "Ilusões", "Void 1/2/3", "Void 4" ], css_select("##{dom_id(@ereb, :card)} [data-period=weekly] button").map { |button| button.text.strip }
       assert_select "[data-period=weekly] button[aria-pressed=false]", text: "Abissal"
       assert_select "[data-period=weekly] button[aria-pressed=true]", 3
-      assert_select "*", text: /Gear\s+13\/15/
-      assert_select "*", text: /missing: Máscara, Asas/
+      assert_select "*", text: /Gear\s+14\/17/
+      assert_select "*", text: /missing: Máscara, Asas, Tornozeleira/
       assert_select "*", text: /Props\s+0\/72/
     end
   end

@@ -29,7 +29,7 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     assert_selector "#summary [data-stat=daily]", text: "3/4"
     within("##{dom_id(@ereb, :card)}") do
       assert_selector "button[aria-pressed=true]", text: "TOD"
-      assert_text "1/15"
+      assert_text "1/17"
     end
   end
 
@@ -190,7 +190,7 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     assert_selector "button[title='Elmo: Ataque'][aria-pressed=true]"
     assert_selector "##{dom_id(@ereb, :gear)}", text: "1/72"
     click_link "GC Grind"
-    assert_selector "##{dom_id(@ereb, :card)}", text: "1/15"
+    assert_selector "##{dom_id(@ereb, :card)}", text: "1/17"
     assert_selector "##{dom_id(@ereb, :card)}", text: "1/72"
   end
 

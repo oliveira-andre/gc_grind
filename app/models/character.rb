@@ -24,7 +24,7 @@ class Character < ApplicationRecord
 
   after_create :create_missing_pieces!
 
-  # In one statement: a profile starts with 25 characters of 15 pieces each. The kinds are the lists' own, and the
+  # In one statement: a profile starts with 25 characters of 17 pieces each. The kinds are the lists' own, and the
   # table's index refuses a piece the character already has.
   def create_missing_pieces!
     missing = Catalog.piece_keys - pieces.pluck(:kind)
