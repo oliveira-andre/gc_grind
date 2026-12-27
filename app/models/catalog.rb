@@ -1,6 +1,8 @@
 module Catalog
   Dungeon = Data.define(:key, :label, :period)        # period: :daily or :weekly
-  # slots: how many props the piece holds, 0 for a piece without props. without_props: prop keys it cannot have.
+  # slots: how many props the piece holds, 0 for a piece without props. It is one fewer than the props it can choose
+  # from, so a piece is at 100% with every slot taken, whichever props took them. without_props: prop keys it cannot
+  # have.
   Piece   = Data.define(:key, :label, :slots, :without_props)
   Entry   = Data.define(:key, :label)                 # props, titles, tiers
 
@@ -46,7 +48,8 @@ module Catalog
     [ "dano_critico", "Dano Crítico" ],
     [ "ataque", "Ataque" ],
     [ "ataque_especial", "Ataque Especial" ],
-    [ "back_attack", "Back Attack" ]
+    [ "back_attack", "Back Attack" ],
+    [ "mp", "MP" ]
   ].map { |key, label| Entry.new(key:, label:) }.freeze
 
   TITLES = [

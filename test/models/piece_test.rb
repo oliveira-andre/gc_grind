@@ -84,10 +84,66 @@ class PieceTest < ActiveSupport::TestCase
     assert @elmo.props?
   end
 
-  test "complete? when every prop that applies is ticked" do
+  BEST_FIVE = %w[ acerto_critico dano_critico ataque ataque_especial back_attack ].freeze
+
+  test "complete? when it holds as many props as it can: 5 of the 6, and 4 of the 5 on anel" do
     @anel.update!(props: %w[ acerto_critico dano_critico ataque ataque_especial ])
     @elmo.update!(props: %w[ acerto_critico dano_critico ataque ataque_especial ])
     assert @anel.complete?
     assert_not @elmo.complete?
+    @elmo.update!(props: BEST_FIVE)
+    assert_equal [ true, 5, 5 ], [ @elmo.complete?, @elmo.props_count, @elmo.props_total ]
+  end
+
+  test "mp counts like any other prop: with it in the place of another the piece is still at 100%" do
+    @elmo.update!(props: BEST_FIVE - %w[ back_attack ] + %w[ mp ])
+    @anel.update!(props: %w[ acerto_critico dano_critico ataque mp ])
+    assert_equal [ true, 5, 5 ], [ @elmo.complete?, @elmo.props_count, @elmo.props_total ]
+    assert_equal [ true, 4, 4 ], [ @anel.complete?, @anel.props_count, @anel.props_total ]
+  end
+
+  test "a piece that holds all it can refuses one more prop and says why" do
+    @elmo.update!(props: BEST_FIVE)
+    error = assert_raises(ActiveRecord::RecordInvalid) { @elmo.toggle_prop!("mp", on: true) }
+    assert_includes error.message, "Elmo already holds 5 props, untick one first"
+    assert_raises(ActiveRecord::RecordInvalid) { Piece.find(@elmo.id).toggle_prop!("mp") }
+    assert_equal BEST_FIVE, @elmo.reload.props
+
+    @anel.update!(props: %w[ acerto_critico dano_critico ataque ataque_especial ])
+    error = assert_raises(ActiveRecord::RecordInvalid) { @anel.toggle_prop!("mp", on: true) }
+    assert_includes error.message, "Anel already holds 4 props, untick one first"
+    assert_equal 4, @anel.reload.props.size
+  end
+
+  test "a full piece can swap a prop for another: untick one, tick the other" do
+    @elmo.update!(props: BEST_FIVE)
+    assert_equal false, @elmo.toggle_prop!("back_attack", on: false)
+    assert_equal true, @elmo.toggle_prop!("mp", on: true)
+    assert_equal (BEST_FIVE - %w[ back_attack ] + %w[ mp ]).sort, @elmo.reload.props.sort
+    assert @elmo.complete?
+  end
+
+  test "on a full piece, asking again for a prop it has is not refused, and Have still ticks" do
+    @elmo.update!(props: BEST_FIVE)
+    assert_equal true, @elmo.toggle_prop!("ataque", on: true)
+    assert_equal true, @elmo.toggle_owned!(on: true)
+    assert_equal [ true, BEST_FIVE ], [ @elmo.reload.owned, @elmo.props ]
+  end
+
+  test "two ticks from stale copies cannot take a piece past what it holds" do
+    @elmo.update!(props: BEST_FIVE - %w[ back_attack ])
+    first = Piece.find(@elmo.id)
+    second = Piece.find(@elmo.id)
+    first.toggle_prop!("back_attack", on: true)
+    assert_raises(ActiveRecord::RecordInvalid) { second.toggle_prop!("mp", on: true) }
+    assert_equal BEST_FIVE.sort, @elmo.reload.props.sort
+  end
+
+  test "a piece stored with more props than it holds counts as full, not more, and can still be changed" do
+    @elmo.update_columns(props: BEST_FIVE + %w[ mp ])
+    assert_equal [ 5, 5, true ], [ @elmo.props_count, @elmo.props_total, @elmo.complete? ]
+    assert_equal true, @elmo.toggle_owned!(on: true)
+    assert_equal false, @elmo.toggle_prop!("mp", on: false)
+    assert_equal BEST_FIVE, @elmo.reload.props
   end
 end

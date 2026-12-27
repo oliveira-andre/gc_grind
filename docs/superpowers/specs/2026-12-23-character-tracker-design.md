@@ -72,37 +72,41 @@ Per character. Labels are the player's own words from the sheet.
 |---|---|---|
 | Power ("ATAK TOTAL") | whole number of thousands, shown as `750K` | never |
 | Daily dungeons: TOD, Calnat | done / not done, each | **Reset daily, Reset all** |
-| Weekly dungeons: Ilusões, Void 1/2/3, Void 4 | done / not done, each | **Reset weekly, Reset all** |
+| Weekly dungeons: Abissal, Ilusões, Void 1/2/3, Void 4 | done / not done, each | **Reset weekly, Reset all** |
 | Lendário/Caos | Falta, Lendário or Caos | never |
 | Infinito 3+ | yes / no | never |
 | Infinito: Infinite Cycle | yes / no, apart from 3+ | never |
 | Frag Infinito | a whole number, or empty | never |
 | Cristais: Missões | yes / no | never |
 | Títulos: Renak, Incubadora, Harkyon, Vazio 1 | yes / no, each | never |
-| 15 pieces: Elmo, Cota, Calça, Luva, Bota, Capa, Arma, Diadema, Máscara, Asas, Facas, Escudo, Anel, Brinco, Piercing | has it / missing, each | never |
-| Props on each piece: Acerto Crítico, Dano Crítico, Ataque, Ataque Especial, Back Attack | yes / no, each | never |
+| 17 pieces: Elmo, Cota, Calça, Luva, Bota, Capa, Arma, Diadema, Máscara, Asas, Facas, Escudo, Anel, Brinco, Piercing, Colar, Tornozeleira | has it / missing, each | never |
+| Props on each of the first 15 pieces: Acerto Crítico, Dano Crítico, Ataque, Ataque Especial, Back Attack, MP | yes / no, each, up to what the piece holds | never |
 
-Back Attack does not exist on Anel, Brinco and Piercing. So a character has
-12 x 5 + 3 x 4 = 72 props, and the account has 25 x 72 = 1800.
+A piece holds 5 props. Back Attack does not exist on Anel, Brinco and
+Piercing, and those three hold 4. Colar and Tornozeleira have no props. So a
+character has 12 x 5 + 3 x 4 = 72 props, and the account has 25 x 72 = 1800.
 
 The player decided: in the dungeon columns FALTA means not done, and OK and
-X both mean done. TOD and Calnat are daily; Ilusões, Void 1/2/3 and Void 4
-are weekly. Every piece has the same five props, and those five are the
-best ones to have.
+X both mean done. TOD and Calnat are daily; Abissal, Ilusões, Void 1/2/3 and
+Void 4 are weekly. Every piece that takes props has the same ones to choose
+from. The first five are the best ones to have; MP is a sixth a player may
+prefer, and a piece cannot hold all six.
 
 ### Counts shown
 
 - **Dungeons left** for a character, shown as two numbers: daily dungeons
-  not done, out of 2, and weekly dungeons not done, out of 3.
-- **Gear**: pieces the character has, out of 15, plus the names of the
+  not done, out of 2, and weekly dungeons not done, out of 4.
+- **Gear**: pieces the character has, out of 17, plus the names of the
   missing ones.
 - **Props**: props ticked, out of 72. Props count whether or not the piece is
   marked as had. The sheet keeps those on separate tabs and they disagree in
   places (EREB's Máscara is FALTA on one tab and has 4 props on the other),
   so the app does not tie them together either.
-- **Piece at 100%**: every prop that exists for that piece is ticked.
+- **Piece at 100%**: the piece holds as many props as it can (5, or 4 on
+  Anel, Brinco and Piercing), whichever props they are. Colar and
+  Tornozeleira have no props and are not counted here.
 - **Account summary** (the sheet's "Resumo da conta"): daily dungeons left
-  out of 50, weekly dungeons left out of 75, props out of 1800, pieces at
+  out of 50, weekly dungeons left out of 100, props out of 1800, pieces at
   100% out of 375.
 
 All totals come from the lists and the number of characters. None are typed
@@ -142,7 +146,9 @@ Daily left 44/50  ·  Weekly left 65/75  ·  Props 242/1800  ·  Pieces at 100% 
 +--------------------------------------+  +--------------------------------------+
 ```
 
-(These are the real numbers the app should show right after the import.)
+(These are the real numbers the app should show right after the import.
+Both sketches were drawn before Abissal, Colar, Tornozeleira and MP: see
+"Decided during the build".)
 
 - Clicking a dungeon chip on a card flips it between done and not done right
   there. The card's "left" counts and the account summary update. Nothing
@@ -212,8 +218,8 @@ character at once and asks before it does anything.
 | Button | Marks as not done | Asks |
 |---|---|---|
 | Reset daily | TOD, Calnat | "Reset the daily dungeons (TOD, Calnat) for all 25 characters? Weekly dungeons, power, gear and props are not affected." |
-| Reset weekly | Ilusões, Void 1/2/3, Void 4 | "Reset the weekly dungeons (Ilusões, Void 1/2/3, Void 4) for all 25 characters? Daily dungeons, power, gear and props are not affected." |
-| Reset all | all five | "Reset all daily and weekly dungeons for all 25 characters? Power, gear and props are not affected." |
+| Reset weekly | Abissal, Ilusões, Void 1/2/3, Void 4 | "Reset the weekly dungeons (Abissal, Ilusões, Void 1/2/3, Void 4) for all 25 characters? Daily dungeons, power, gear and props are not affected." |
+| Reset all | all six | "Reset all daily and weekly dungeons for all 25 characters? Power, gear and props are not affected." |
 
 The dungeon names and the character count in those questions come from the
 lists, so they stay right when a dungeon is added. After a reset the board
@@ -506,8 +512,36 @@ Builder's calls made while building and reviewing. Each is cheap to change.
     The seed file's progress belongs to that profile too.
   - With no passwords, profiles keep players apart and protect nothing: the
     README says so.
+- **The second sheet (2026-12-27).** The player sent a newer sheet and asked
+  for what it has that the app did not: Colar, Tornozeleira, the Abissal
+  dungeon, and MP among the props.
+  - **Abissal** is a weekly dungeon, done or not done like the others. It
+    comes first among the week's, as in the sheet. Reset weekly clears it.
+  - **Colar and Tornozeleira** are two more pieces, after Piercing. The
+    sheet writes a name and a level in their cells ("CHAMAS INFERNAIS 1");
+    the player said that status need not be shown, so each is a Have tick.
+    They have no props: the sheet's props tab does not list them. They
+    count in the gear, now out of 17, and not in the props or the pieces at
+    100%. A migration gave the characters that existed a row for each, not
+    owned, and changed nothing else.
+  - **MP** is a sixth prop on every piece that takes props. The player's
+    rule: a piece cannot hold all six, so one with its five is at 100% and
+    no percentage goes down because MP exists. So each piece says how many
+    props it holds, and that number is what its count is out of: 5, and 4
+    on Anel, Brinco and Piercing, which have no Back Attack. A character's
+    props stay out of 72.
+  - The app refuses one prop more than a piece holds, with the reason. On
+    a full piece the box of the prop left over is disabled, so a swap is
+    untick one, tick the other. A line above the grid says the rule.
+  - Not taken from the second sheet, because the player did not ask: the
+    CORE and ATK+AS columns, the names written in the Brinco/Piercing and
+    Anel columns, Frag Caos, and the numbers under each piece. Calnat stays
+    a daily dungeon although that sheet's first tab no longer has it. None
+    of the sheet's values were copied into the player's profile or into the
+    seed file.
 - **Seed file.** An unknown key stops the seed run with a message that names
-  the character. A new character goes to the end of the board wherever its
+  the character, and so does a piece listed with more props than it holds.
+  A new character goes to the end of the board wherever its
   entry is in the file, so the order the player chose is never disturbed;
   the order of the file decides only on an empty database. Since the order
   became the player's to change, a renamed entry is no longer refused: it
@@ -539,6 +573,15 @@ The builder made these from the sheet alone. Each is cheap to change.
    differ from the copied template, so they are imported too. Without those
    three the starting totals would be 139/1800 props and 18/375 pieces at
    100%.
+5. **Anel, Brinco and Piercing hold 4 props.** The player gave 5 as the
+   most a piece can have and began an exception for these three without
+   finishing the sentence. The builder kept their count out of 4, as it
+   was, so that a ring with its four best props stays at 100%. If they
+   hold 5, it is one number per piece in the lists.
+6. **Colar and Tornozeleira have no props**, and their names and levels in
+   the sheet are not kept: only whether the character has the piece.
+7. **Calnat stays**, and nothing from the second sheet was imported: the
+   new pieces start as missing and Abissal as not done for everyone.
 
 ## Appendix: the sheet on 2026-12-23
 

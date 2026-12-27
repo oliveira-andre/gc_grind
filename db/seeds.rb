@@ -29,6 +29,9 @@ YAML.load_file(file).each do |entry|
   owned = entry.fetch("owned")
   props = entry.fetch("props", {})
 
+  overfull = props.select { |kind, keys| keys.size > Catalog.slots_for(kind) }.keys
+  raise "#{name} was not created. More props than the piece holds: #{overfull.join(", ")}" if overfull.any?
+
   Character.transaction do
     character = owner.characters.create!(entry.except("owned", "props"))
     character.pieces.each do |piece|

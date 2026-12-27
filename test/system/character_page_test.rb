@@ -194,6 +194,64 @@ class CharacterPageSystemTest < ApplicationSystemTestCase
     assert_selector "##{dom_id(@ereb, :card)}", text: "1/72"
   end
 
+  FOUR_PROPS = %w[ acerto_critico dano_critico ataque ataque_especial ].freeze
+
+  test "Colar and Tornozeleira are ticked as owned, count in the gear and have no props" do
+    visit character_path(@ereb)
+    click_button "Colar: Have"
+    click_button "Tornozeleira: Have"
+    assert_ticked "Colar: Have", "Tornozeleira: Have"
+    assert_selector "##{dom_id(@ereb, :gear)}", text: "2/17"
+    assert_selector "##{dom_id(@ereb, :gear)}", text: "0/72"
+    %w[ colar tornozeleira ].each { |kind| assert_selector "##{dom_id(piece(kind))} button", count: 1 }
+    assert_equal [ true, true ], %w[ colar tornozeleira ].map { |kind| piece(kind).owned }
+  end
+
+  test "a piece with its 5 props is at 100% and takes no more until one is unticked; MP can take its place" do
+    set_props(@ereb, "elmo", FOUR_PROPS)
+    visit character_path(@ereb)
+    assert_selector "##{dom_id(@ereb, :gear)} button[disabled]", count: 0
+    click_button "Elmo: Back Attack"
+    assert_ticked "Elmo: Back Attack"
+    assert_selector "##{dom_id(piece("elmo"))}.piece-complete .piece-count", text: "5/5"
+    assert_selector "button[aria-label='Elmo: MP'][disabled][aria-pressed=false]"
+    assert_selector "##{dom_id(@ereb, :gear)} button[disabled]", count: 1
+
+    click_button "Elmo: Back Attack"
+    assert_selector "button[aria-label='Elmo: MP']:not([disabled])"
+    click_button "Elmo: MP"
+    assert_ticked "Elmo: MP"
+    assert_selector "button[aria-label='Elmo: Back Attack'][disabled][aria-pressed=false]"
+    assert_selector "##{dom_id(piece("elmo"))}.piece-complete .piece-count", text: "5/5"
+    assert_selector "##{dom_id(@ereb, :gear)}", text: "5/72"
+    assert_equal (FOUR_PROPS + %w[ mp ]).sort, piece("elmo").props.sort
+  end
+
+  test "Anel is at 100% with 4 props, MP among them or not" do
+    set_props(@ereb, "anel", %w[ acerto_critico dano_critico ataque ])
+    visit character_path(@ereb)
+    click_button "Anel: MP"
+    assert_ticked "Anel: MP"
+    assert_selector "##{dom_id(piece("anel"))}.piece-complete .piece-count", text: "4/4"
+    assert_selector "button[aria-label='Anel: Ataque Especial'][disabled]"
+  end
+
+  test "a tick the piece has no room for is refused with the reason, and the grid shows what is stored" do
+    set_props(@ereb, "elmo", FOUR_PROPS)
+    visit character_path(@ereb)
+    piece("elmo").toggle_prop!("back_attack", on: true) # Ticked on another screen since this page was loaded.
+    click_button "Elmo: MP"
+    assert_selector "##{dom_id(@ereb, :gear)} [role=alert]",
+                    text: "Not saved: Elmo already holds 5 props, untick one first."
+    assert_ticked "Elmo: Back Attack"
+    assert_selector "button[aria-label='Elmo: MP'][disabled][aria-pressed=false]"
+    assert_equal (FOUR_PROPS + %w[ back_attack ]).sort, piece("elmo").props.sort
+
+    click_button "Elmo: Ataque"
+    assert_selector "button[aria-label='Elmo: Ataque'][aria-pressed=false]"
+    assert_no_selector "##{dom_id(@ereb, :gear)} [role=alert]"
+  end
+
   test "two props clicked one right after the other are both saved" do
     visit character_path(@ereb)
     click_button "Elmo: Ataque"

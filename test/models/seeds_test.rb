@@ -117,6 +117,19 @@ class SeedsTest < ActiveSupport::TestCase
     end
   end
 
+  test "a piece listed with more props than it holds stops the seeding, naming the character and the piece" do
+    entry = { "name" => "NEWBIE", "owned" => [], "props" => { "elmo" => Catalog.prop_keys_for("elmo"),
+                                                              "cota" => %w[ ataque mp ] } }
+    error = assert_raises(RuntimeError) { seed_from([ entry ]) }
+    assert_equal "NEWBIE was not created. More props than the piece holds: elmo", error.message
+    assert_not Character.exists?(name: "NEWBIE")
+  end
+
+  test "mp is imported like any prop" do
+    seed_from([ { "name" => "NEWBIE", "owned" => %w[ anel ], "props" => { "anel" => %w[ ataque mp ] } } ])
+    assert_equal %w[ ataque mp ], find("NEWBIE").pieces.find_by!(kind: "anel").props
+  end
+
   test "a new character goes to the end of the board, wherever it is in the file" do
     seed_from([ { "name" => "NEWBIE", "owned" => [] } ])
     assert_equal NAMES + %w[ NEWBIE ], Character.ordered.pluck(:name)

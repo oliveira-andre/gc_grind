@@ -146,11 +146,24 @@ titles and everything else stay as they are. There is no undo.
 | Button       | Looks like        | Clears             |
 |--------------|-------------------|--------------------|
 | Reset daily  | the icon and `1d` | TOD, Calnat        |
-| Reset weekly | the icon and `1w` | Ilusões, Void 1/2/3, Void 4 |
+| Reset weekly | the icon and `1w` | Abissal, Ilusões, Void 1/2/3, Void 4 |
 | Reset all    | the icon, in red  | all of the above   |
 
 The icon comes from Font Awesome Free (CC BY 4.0); its licence notice travels inside
 `app/views/characters/_reset_icon.html.erb`.
+
+## Gear and props
+
+A character has 17 pieces. Fifteen of them take props. Colar and Tornozeleira do not: a character
+has them or not, and that is all.
+
+There are six props: Acerto Crítico, Dano Crítico, Ataque, Ataque Especial, Back Attack and MP. A
+piece holds five of them. Anel, Brinco and Piercing have no Back Attack and hold four of the other
+five. A piece with every slot taken is at 100%, whichever props took them, so MP in the place of
+another prop costs nothing and a character's props are counted out of 72 (12 x 5 + 3 x 4).
+
+The app refuses one prop more than a piece holds. On a full piece the box of the prop left over is
+faded and does not answer: untick another prop first, then tick it.
 
 ## Changing the lists
 
@@ -158,11 +171,13 @@ Dungeons, gear pieces, props, titles and tiers live in `app/models/catalog.rb`. 
 stored, so changing a label is safe, while changing a key orphans what was stored under the old one.
 
 - **Dungeon:** add a line to `DUNGEONS` with `:daily` or `:weekly`.
-- **Prop:** add a line to `PROPS`. Every piece gets it, except pieces that list its key as one they
-  do not have (the third value in `PIECES`).
+- **Prop:** add a line to `PROPS`. Every piece that takes props gets it as one more to choose from,
+  except pieces that list its key as one they do not have (the fourth value in `PIECES`). How many
+  props a piece holds does not change: that is the third value in `PIECES`.
 - **Title:** add a line to `TITLES`.
-- **Gear piece:** add a line to `PIECES`, then give the existing characters a row for it. This only
-  adds missing rows and changes nothing that exists:
+- **Gear piece:** add a line to `PIECES` with how many props it holds (0 for a piece that is only had
+  or not), then give the existing characters a row for it. This only adds missing rows and changes
+  nothing that exists:
 
   ```bash
   bin/rails runner 'Character.find_each(&:create_missing_pieces!)'
