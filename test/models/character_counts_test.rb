@@ -13,6 +13,14 @@ class CharacterCountsTest < ActiveSupport::TestCase
       [ @character.dungeons_left(:daily), @character.dungeons_left(:weekly), @character.dungeons_left ]
   end
 
+  test "which dungeons are left, in the lists' order" do
+    assert_equal %w[ tod abissal void_123 void_4 ], @character.dungeons_left_keys
+    assert_equal [ %w[ tod ], %w[ abissal void_123 void_4 ] ],
+      [ @character.dungeons_left_keys(:daily), @character.dungeons_left_keys(:weekly) ]
+    @character.update!(dungeons_done: Catalog.dungeon_keys)
+    assert_equal [], @character.dungeons_left_keys
+  end
+
   test "a stored dungeon that is no longer in the lists changes nothing" do
     @character.update_columns(dungeons_done: %w[ calnat old_raid ])
     assert_equal [ 1, 4 ], [ @character.dungeons_left(:daily), @character.dungeons_left(:weekly) ]

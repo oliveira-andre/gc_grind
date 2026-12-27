@@ -134,6 +134,7 @@ button[aria-disabled="true"] {
 /* Eyebrows: the small uppercase labels over a group or beside a count. */
 .dungeon-group h3,
 #summary p,
+#dungeon-filters-label,
 .card-progress p:not([class]),
 .gear-header p,
 .gear-table thead th {
@@ -215,8 +216,10 @@ button[aria-disabled="true"] {
   line-height: 1;
 }
 
-/* Done: a violet ring around the dark button, as around the design's one glowing button, and a violet tick. */
-.chip[aria-pressed="true"] {
+/* Done: a violet ring around the dark button, as around the design's one glowing button, and a violet tick. A filter
+   that is on has the same ring. */
+.chip[aria-pressed="true"],
+.filter[aria-pressed="true"] {
   border-color: transparent;
   background: linear-gradient(160deg, rgb(169 112 255 / 0.2), rgb(124 58 237 / 0.08)) var(--canvas);
 }
@@ -229,7 +232,8 @@ button[aria-disabled="true"] {
 }
 
 /* The ring sits just outside the button and takes no room, so ticking moves nothing. */
-.chip[aria-pressed="true"]::after {
+.chip[aria-pressed="true"]::after,
+.filter[aria-pressed="true"]::after {
   content: "";
   position: absolute;
   inset: -3px;
@@ -240,11 +244,13 @@ button[aria-disabled="true"] {
   pointer-events: none;
 }
 
-.chip[aria-pressed="true"]:hover {
+.chip[aria-pressed="true"]:hover,
+.filter[aria-pressed="true"]:hover {
   background-color: var(--raised);
 }
 
-.chip:focus-visible {
+.chip:focus-visible,
+.filter:focus-visible {
   outline-offset: 4px;
 }
 

@@ -163,7 +163,8 @@ Both sketches were drawn before Abissal, Colar, Tornozeleira and MP: see
   upper or lower case. An empty result says so. Clearing the box brings
   every card back.
 - **With dungeons left** hides characters that have nothing left, daily or
-  weekly. It combines with the search.
+  weekly. It combines with the search. (Later a row of chips, one for each
+  dungeon: see "Decided during the build".)
 
 ### A character's page
 
@@ -512,6 +513,23 @@ Builder's calls made while building and reviewing. Each is cheap to change.
     The seed file's progress belongs to that profile too.
   - With no passwords, profiles keep players apart and protect nothing: the
     README says so.
+- **Filters by dungeon.** The player asked to narrow the board by dungeon
+  (who still has Abissal, TOD, each Void, Ilusões to do) and whether a
+  checkbox was the right control. It became a row of buttons that stay
+  pressed, "Still to do", under the summary: Any dungeon, which is the old
+  "With dungeons left" checkbox, then one for each dungeon in the lists,
+  Calnat included.
+  - They look like the dungeon ticks without the box, so that pressing one
+    does not read as marking something done.
+  - Builder's call: with several pressed, a character stays if it has any
+    of those dungeons left, as "With dungeons left" already meant for all
+    of them. Any dungeon and the dungeons' own chips take each other's
+    place, since together they would say nothing more than Any dungeon.
+  - Nothing pressed shows everyone. Nothing about the chips is saved: a
+    reload, or coming back to the board, starts with none pressed, as the
+    checkbox did. "A tick never hides a card" holds for them too.
+  - On a phone the chips go under their label and sit closer together, so
+    the seven take two lines on the common widths.
 - **The second sheet (2026-12-27).** The player sent a newer sheet and asked
   for what it has that the app did not: Colar, Tornozeleira, the Abissal
   dungeon, and MP among the props.
