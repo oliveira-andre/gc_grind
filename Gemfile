@@ -19,6 +19,9 @@ gem "jbuilder"
 # Keeps the characters in the order of the board [https://github.com/brendon/acts_as_list]
 gem "acts_as_list", "~> 1.2"
 
+# Opens the spreadsheet a player imports: an .xlsx is a zip of XML files.
+gem "rubyzip", "~> 3.0", require: "zip"
+
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
 
