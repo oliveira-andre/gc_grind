@@ -1,0 +1,10 @@
+<%# The cards of the characters that were marked, and the summary. Morphing keeps the buttons in place, as after a tick
+    on one card. %>
+<% @characters.each do |character| %>
+  <%= turbo_stream.replace dom_id(character, :card), method: :morph do %>
+    <%= render "characters/card", character: character %>
+  <% end %>
+<% end %>
+<%= turbo_stream.replace "summary" do %>
+  <%= render "characters/summary", summary: @summary %>
+<% end %>

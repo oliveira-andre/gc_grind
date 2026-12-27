@@ -37,6 +37,7 @@ class ProfileScopeTest < ActionDispatch::IntegrationTest
     before = their_state
 
     [ -> { post toggle_dungeon_character_path(@theirs, key: "tod"), as: :turbo_stream },
+      -> { post mark_dungeon_characters_path(key: "tod"), params: { ids: [ @theirs.id ], on: false }, as: :turbo_stream },
       -> { post toggle_title_character_path(@theirs, key: "renak"), as: :turbo_stream },
       -> { patch character_path(@theirs), params: { character: { power_k: 1 } }, as: :turbo_stream },
       -> { patch position_character_path(@their_arme), params: { position: 1 }, as: :turbo_stream },

@@ -48,6 +48,28 @@ class CharactersController < ApplicationController
     end
   end
 
+  # One dungeon for several characters at once: done or not done, as on says, for the ones named in ids. All of them or
+  # none: a character that is not this profile's stops it before anybody is marked.
+  def mark_dungeon
+    return head :not_found unless Catalog.dungeon(params[:key])
+
+    on = wanted_state
+    ids = Array(params[:ids]).compact_blank.map(&:to_s).uniq
+    return head :unprocessable_content if on.nil? || ids.empty?
+
+    @characters = all_characters.where(id: ids).to_a
+    return head :not_found unless @characters.size == ids.size
+
+    Character.transaction do
+      @characters.each { |character| character.toggle_dungeon!(params[:key], on:) }
+    end
+
+    respond_to do |format|
+      format.turbo_stream { @summary = AccountSummary.new(all_characters) }
+      format.html { redirect_to root_path }
+    end
+  end
+
   def toggle_title
     return head :not_found unless Catalog.title_keys.include?(params[:key])
 

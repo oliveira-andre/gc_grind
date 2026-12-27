@@ -1,0 +1,35 @@
+<%# locals: (characters:) -%>
+<%# Ticks a dungeon for several characters at once. They are chosen here by name, all in one place, instead of going
+    from card to card. Who is chosen lives in the page only. A dungeon's box is ticked when everyone chosen has done
+    it and shows a dash when only some have. Pressing it marks the dungeon done for all of them, or not done when all
+    of them had it. %>
+<details class="batch">
+  <summary>Tick for several</summary>
+
+  <div class="batch-body">
+    <p class="batch-label">
+      <span id="batch-who-label">Characters</span> · <span data-batch-target="count">none chosen</span>
+      <button type="button" class="batch-clear" data-batch-target="clear" data-action="batch#clear" hidden>Clear</button>
+    </p>
+    <div class="batch-who chips" role="group" aria-labelledby="batch-who-label">
+      <% characters.each do |character| %>
+        <%= tag.button type: "button", class: "filter who", aria: { pressed: false },
+                       data: { batch_target: "who", action: "batch#choose", id: character.id,
+                               card: dom_id(character, :card) } do %>
+          <%= character_picture(character, :icon, class: "who-icon", width: 24, height: 24) %><%= character.name %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <p class="batch-label">
+      <span id="batch-dungeons-label">Dungeons</span> · <span data-batch-target="hint">choose characters first</span>
+    </p>
+    <div class="batch-dungeons chips" role="group" aria-labelledby="batch-dungeons-label">
+      <% Catalog.dungeons.each do |dungeon| %>
+        <%= button_to dungeon.label, mark_dungeon_characters_path(key: dungeon.key), params: { on: true },
+                      class: "chip", disabled: true, aria: { pressed: false },
+                      data: { batch_target: "dungeon", dungeon: dungeon.key } %>
+      <% end %>
+    </div>
+  </div>
+</details>
