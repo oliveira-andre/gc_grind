@@ -35,4 +35,9 @@ Rails.application.routes.draw do
     end
   end
   resources :resets, only: :create
+
+  # The player's spreadsheet: choose the file (new), look at what it would change (create), then change it (apply).
+  resource :import, only: %i[ new create ] do
+    post :apply
+  end
 end

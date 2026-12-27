@@ -111,12 +111,31 @@
 }
 
 /* Square, with the icon alone: the name is its tooltip and what a screen reader says. */
-.initial-order {
+.initial-order,
+.import-link {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: var(--control-height);
   padding: 0;
+}
+
+/* A link that leads to the import, drawn as the buttons beside it. */
+.import-link {
+  height: var(--control-height);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+.import-link:hover {
+  border-color: var(--ink-subtle);
+}
+
+.import-icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* Set apart behind a rule, so it is not hit by someone aiming at the other two. */

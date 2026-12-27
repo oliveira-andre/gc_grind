@@ -165,6 +165,45 @@ go of everyone. Who is chosen is not saved: a reload starts with nobody.
 
 It is one request, and all or nothing: either every chosen character is marked or none is.
 
+## Importing the spreadsheet
+
+The button with the arrow beside the search leads to the import. It brings what the sheet says into
+the board of the profile that is logged in, so nothing has to be ticked by hand.
+
+1. In Google Sheets: File > Download > Microsoft Excel (.xlsx). One file holds every tab.
+2. Choose that file and press "Read the file". Nothing is saved yet.
+3. The next page says what would change, character by character, and names every cell it could not
+   read. "Apply these changes" asks once more, then makes all of them or none.
+
+There is no undo, so [back up](#backing-up) before a big import. Importing the same file again
+changes nothing.
+
+What is read, from the tab with the headings CHAR, BRINCO/PIERCING, ELMO and so on, and the tab with
+Personagem and Peça:
+
+| In the sheet | Becomes |
+|---|---|
+| The column before the headings (`>1300K`) | Power |
+| BRINCO/PIERCING | The Brinco/Piercing grade, as it is. With Épicos, Dimensional or Caos the character has Brinco and Piercing; with Falta or Em progresso not yet |
+| ANEL, COLAR, TORNOZELEIRA, DIADEMA … CAPA | Has the piece: OK, a name or a number is yes; FALTA or X is no |
+| Frag Infinito, QUANTIDADE | Frag Infinito |
+| TITULO: RENAK, VAZIO 1 | Títulos: OK is yes; FALTA or X is no |
+| CRISTAIS: MISSÕES | Missões: OK is yes; FALTA or X is no |
+| The props tab, TRUE or FALSE | The props of each piece |
+
+An empty cell changes nothing. What the sheet has no column for stays as it is: the other títulos,
+the Infinito ticks, and MP while the piece has room for it. Not
+read at all: the dungeon columns (those ticks are made in the app), CORE, ATK+AS, Frag Caos,
+DESMACHE, the numbers under each piece and the names of Anel and Colar.
+
+Tabs and columns are found by their headings, so a tab can be renamed and a column moved, and
+hidden tabs are passed over. Characters are matched by name (Lime, Rufus and Ley are Holy, Lupus and
+Rey); one that is not on the board is skipped and said so.
+
+The file is only read: it is not kept, and the app never contacts Google. Since anyone who can
+reach the app can upload a file, what a file may be is bounded: 2 MB, and limits on what it unpacks
+to, on its tabs, cells and characters.
+
 ## Resets
 
 Each reset applies to every character of the profile that is logged in, and to no other profile. It

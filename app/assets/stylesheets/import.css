@@ -1,0 +1,170 @@
+/* Importing a spreadsheet: the page that asks for the file, and the look at what it would change. */
+
+.import {
+  max-width: 1100px;
+  margin: 48px auto 0;
+  border-top: 1px solid var(--hairline);
+  border-left: 1px solid var(--hairline);
+}
+
+.import .panel {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.import h1 {
+  font: 500 32px/36px var(--font-display);
+  letter-spacing: -0.8px;
+}
+
+.import .panel > h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.import p,
+.import li {
+  color: var(--ink-soft);
+}
+
+.import ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.import-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  justify-items: start;
+}
+
+.import-form label {
+  color: var(--ink-muted);
+  font: 400 12px/16px var(--font-mono);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* The browser's own control is wider than a small phone unless it is told how wide it may be. */
+.import-form input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  color: var(--ink);
+  font: 500 14px/1 var(--font-ui);
+}
+
+.import-how {
+  font-size: 13px;
+}
+
+.import-form button {
+  margin-top: 10px;
+}
+
+.import-rules h2 + ul {
+  margin-bottom: 8px;
+}
+
+/* The look: what could not be read, who is left out, the way on, then one ruled cell a character. */
+.import-summary strong {
+  color: var(--ink);
+}
+
+.import-problems {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+}
+
+.import-problems h2 {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.import-problems li,
+.import-notes p {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 8px;
+}
+
+/* A link beside the button, with as much to hit as the button has. */
+.import-cancel {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--ink-soft);
+}
+
+.import-cancel:hover {
+  color: var(--ink);
+}
+
+.import-changes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.import-character h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.import-character h2 .card-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.import-lines li {
+  color: var(--ink);
+}
+
+.import-character details {
+  font-size: 13px;
+}
+
+.import-character summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.import-character summary:hover {
+  color: var(--ink);
+}
+
+.import-character details ul {
+  margin-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .import {
+    margin-top: 0;
+    border-top: 0;
+    border-left: 0;
+  }
+
+  .import h1 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}
