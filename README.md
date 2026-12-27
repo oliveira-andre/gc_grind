@@ -160,8 +160,9 @@ the dungeons.
 2. Press a dungeon: it is ticked for all of them at once, on their cards too.
 
 A dungeon's box is ticked when everyone chosen has done it and shows a dash when only some have.
-Pressing it ticks it for all of them; pressing a ticked one unticks it for all of them. "Clear" lets
-go of everyone. Who is chosen is not saved: a reload starts with nobody.
+Pressing it ticks it for all of them; pressing a ticked one unticks it for all of them. "Select all"
+chooses every character on the board, whatever the search or the chips hide, and "Clear" lets go of
+everyone. Who is chosen is not saved: a reload starts with nobody.
 
 It is one request, and all or nothing: either every chosen character is marked or none is.
 

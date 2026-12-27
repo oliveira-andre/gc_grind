@@ -24,6 +24,8 @@ class BatchTest < ActionDispatch::IntegrationTest
       assert_select ".batch-who button[type=button][aria-pressed=false]", 3
       assert_equal [ @ereb, @uno, @mari ].map { |character| [ character.id.to_s, dom_id(character, :card) ] },
         css_select(".batch-who button").map { |button| [ button["data-id"], button["data-card"] ] }
+      assert_select "button[type=button]", text: "Select all", count: 1
+      assert_select "button[type=button][hidden]", text: "Clear", count: 1
       assert_equal Catalog.dungeons.map(&:label), css_select(".batch-dungeons button").map { |button| button.text.strip }
       Catalog.dungeons.each do |dungeon|
         assert_select "form[action=?][method=post]", mark_dungeon_characters_path(key: dungeon.key) do

@@ -591,6 +591,9 @@ Builder's calls made while building and reviewing. Each is cheap to change.
   - One request marks them all, inside one transaction. A character that
     does not exist or is another profile's stops it before anybody is
     marked.
+  - Asked for after the first use: a "Select all" button beside the count.
+    It chooses every character of the board, hidden or not, and is there
+    while somebody is not chosen; "Clear" is there while somebody is.
   - Who is chosen lives in the page: a reload starts with nobody, and the
     line starts closed. The choice does not depend on what the search or
     the chips hide, and a tick for several does not bring a hidden card

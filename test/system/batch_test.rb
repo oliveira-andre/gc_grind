@@ -64,6 +64,48 @@ class BatchSystemTest < ApplicationSystemTestCase
     assert_selector ".batch", text: /1 chosen/i
   end
 
+  test "Select all chooses every character, and a dungeon is then ticked for all of them" do
+    open_the_strip
+    within(".batch") { click_button "Select all" }
+    assert_selector ".batch-who button[aria-pressed=true]", count: 3
+    assert_selector ".batch", text: /3 chosen/i
+    assert_box "Calnat", "mixed"
+    tick_for_all "TOD"
+    assert_box "TOD", "true"
+    assert_selector "#summary [data-stat=daily]", text: "2/6"
+    assert_equal [ %w[ calnat tod ], %w[ tod ], %w[ tod ] ], done
+  end
+
+  test "Select all is there while somebody is not chosen, and adds to who was chosen already" do
+    open_the_strip
+    choose_characters "UNO"
+    within(".batch") do
+      assert_button "Select all"
+      click_button "Select all"
+      assert_no_button "Select all"
+      assert_button "Clear"
+    end
+    assert_selector ".batch-who button[aria-pressed=true]", count: 3
+
+    choose_characters "MARI"
+    assert_selector ".batch", text: /2 chosen/i
+    within(".batch") { assert_button "Select all" }
+
+    within(".batch") { click_button "Clear" }
+    assert_selector ".batch-who button[aria-pressed=true]", count: 0
+    within(".batch") { assert_button "Select all" }
+  end
+
+  test "Select all chooses the characters the search hides too" do
+    open_the_strip
+    fill_in "Search character", with: "uno"
+    within(".batch") { click_button "Select all" }
+    assert_selector ".batch", text: /3 chosen/i
+    tick_for_all "Void 4"
+    assert_box "Void 4", "true"
+    assert_equal [ %w[ calnat void_4 ], %w[ void_4 ], %w[ void_4 ] ], done
+  end
+
   test "a character let go of is not ticked with the others any more" do
     open_the_strip
     choose_characters "EREB", "UNO", "MARI"

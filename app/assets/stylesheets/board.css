@@ -311,11 +311,15 @@ button.danger:hover {
   margin-top: 4px;
 }
 
-.batch-clear {
-  margin-left: 8px;
+/* Select all and Clear, beside the count. */
+.batch-action {
   padding: 0 12px;
   letter-spacing: 0;
   text-transform: none;
+}
+
+.batch-label > span + .batch-action {
+  margin-left: 8px;
 }
 
 /* A character to choose: its icon and its name. */
