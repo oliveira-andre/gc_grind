@@ -137,6 +137,20 @@ again before publishing this repository with them in it.
 The wiki's image host turns automated downloads away, so new pictures have to be saved from a
 browser.
 
+## Narrowing the board
+
+The search box takes any part of a name. Under the summary is a row of chips, "Still to do": Any
+dungeon, then one for each dungeon. They are buttons that stay pressed, and nothing they do is saved.
+
+- A dungeon's chip leaves the characters that still have that dungeon to do.
+- With several chips pressed, a character stays if it has any of those dungeons left.
+- Any dungeon leaves everyone with something left. It and the dungeons' own chips take each other's
+  place.
+- With no chip pressed, every character is on the board. The chips combine with the search.
+
+Ticking a dungeon on a card never makes that card go away under the pointer: it leaves the next time
+a chip or the search is used. The chips come from the list of dungeons, so a new dungeon gets one.
+
 ## Resets
 
 Each reset applies to every character of the profile that is logged in, and to no other profile. It
@@ -192,7 +206,7 @@ the focus on the handle and press an arrow key: left or up for one place earlier
 one place later. The new order is saved at once, and the previous and next links on a character's
 page follow it. If a move cannot be saved the card goes back and the "Could not save" banner shows.
 
-While the search or "With dungeons left" narrows the board, a card moves past the hidden cards; they
+While the search or a "Still to do" chip narrows the board, a card moves past the hidden cards; they
 keep their own places.
 
 The order is the `position` column, kept by the `acts_as_list` gem. The dragging is SortableJS (MIT),

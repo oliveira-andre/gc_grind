@@ -52,6 +52,23 @@ class LayoutSystemTest < ApplicationSystemTestCase
     assert_piece_names_fit
   end
 
+  # 360px is the narrowest of the common phones: there the chips only fit on two lines because they are closer
+  # together than in a wide window. 430px is the widest: there the label would fit beside the chips and squeeze them.
+  [ 430, 390, 360 ].each do |width|
+    test "on a phone #{width}px wide the Still to do chips take two lines, under their label" do
+      on_a_phone(width:) { assert_filter_chips_on_two_lines }
+    end
+  end
+
+  test "in a wide window the Still to do chips are on one line, beside their label" do
+    visit root_path
+    assert_selector ".dungeon-filters button", count: Catalog.dungeons.size + 1
+    tops = page.evaluate_script(<<~JS)
+      [ ...new Set([ ...document.querySelectorAll(".dungeon-filters button") ].map((chip) => Math.round(chip.getBoundingClientRect().top))) ]
+    JS
+    assert_equal 1, tops.size
+  end
+
   PHONES.each do |name, width|
     test "every piece's name fits in its cell of the grid on #{name}" do
       on_a_phone(width:) do
@@ -103,6 +120,19 @@ class LayoutSystemTest < ApplicationSystemTestCase
       visit character_path(@pictured)
       assert_selector ".gear-table"
       yield "the character's page"
+    end
+
+    def assert_filter_chips_on_two_lines
+      visit root_path
+      assert_selector ".dungeon-filters button", count: Catalog.dungeons.size + 1
+      label_bottom, tops = page.evaluate_script(<<~JS)
+        (() => {
+          const tops = [ ...document.querySelectorAll(".dungeon-filters button") ].map((chip) => Math.round(chip.getBoundingClientRect().top))
+          return [ Math.round(document.querySelector("#dungeon-filters-label").getBoundingClientRect().bottom), [ ...new Set(tops) ] ]
+        })()
+      JS
+      assert_equal 2, tops.size, "the chips are on #{tops.size} lines"
+      assert_operator tops.min, :>=, label_bottom
     end
 
     # Measures the words themselves against the cell without its padding.

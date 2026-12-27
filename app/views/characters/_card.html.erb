@@ -1,7 +1,9 @@
 <%# locals: (character:) -%>
 <% missing_pieces = character.missing_pieces %>
+<%# data-left lists the dungeons still to do, for the board's chips. %>
 <%= tag.article id: dom_id(character, :card), class: "card",
-                data: { board_target: "card", name: character.name.downcase, left: character.dungeons_left,
+                data: { board_target: "card", name: character.name.downcase,
+                        left: character.dungeons_left_keys.join(" "),
                         action: "turbo:before-morph-attribute->board#keepHidden" } do %>
   <header class="card-header">
     <h2>

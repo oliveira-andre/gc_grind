@@ -56,7 +56,12 @@ class Character < ApplicationRecord
   end
 
   def dungeons_left(period = nil)
-    (Catalog.dungeon_keys(period) - dungeons_done).size
+    dungeons_left_keys(period).size
+  end
+
+  # Which ones, in the lists' order: what the board's "Still to do" chips look at.
+  def dungeons_left_keys(period = nil)
+    Catalog.dungeon_keys(period) - dungeons_done
   end
 
   # Every gear count goes through here: a stored piece whose kind left the lists has no label or props.

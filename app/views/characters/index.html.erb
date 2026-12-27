@@ -5,10 +5,6 @@
       <input type="search" class="search" placeholder="Search character" aria-label="Search character" autocomplete="off"
              data-board-target="search"
              data-action="input->board#filter change->board#filter search->board#filter keydown.esc->board#clear">
-      <label class="only-left">
-        <input type="checkbox" autocomplete="off" data-board-target="onlyLeft" data-action="change->board#filter">
-        With dungeons left
-      </label>
     </div>
     <div class="top-bar-end">
       <%= render "characters/resets" %>
@@ -17,6 +13,20 @@
   </header>
 
   <%= render "characters/summary", summary: @summary %>
+
+  <%# Narrows the board to the characters that still have one of the pressed dungeons to do. They are buttons that stay
+      pressed, not ticks: nothing is saved. "Any dungeon" is the one without a dungeon of its own. %>
+  <div class="dungeon-filters" role="group" aria-labelledby="dungeon-filters-label">
+    <span id="dungeon-filters-label">Still to do</span>
+    <div class="chips">
+      <%= tag.button "Any dungeon", type: "button", class: "filter", aria: { pressed: false },
+                     data: { board_target: "left", action: "board#narrow" } %>
+      <% Catalog.dungeons.each do |dungeon| %>
+        <%= tag.button dungeon.label, type: "button", class: "filter", aria: { pressed: false },
+                       data: { board_target: "left", action: "board#narrow", dungeon: dungeon.key } %>
+      <% end %>
+    </div>
+  </div>
 
   <p class="no-match" role="status" data-board-target="empty" hidden>No characters match</p>
 

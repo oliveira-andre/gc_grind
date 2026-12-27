@@ -1,7 +1,6 @@
 /* The board: what its top bar holds, the account summary, and one ruled cell per character. */
 
-/* Search and filter: left of the title in a wide window, a line of their own on a phone. On a small phone the
-   filter drops below the search instead of squeezing it. */
+/* The search: left of the title in a wide window, a line of its own on a phone. */
 .filters {
   display: flex;
   flex: 1 1 320px;
@@ -58,25 +57,7 @@
   }
 }
 
-.only-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--control-height);
-  color: var(--ink-soft);
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.only-left input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--violet-bright);
-}
-
-/* The far end of the bar, away from search and filter: the resets, then whose board this is. */
+/* The far end of the bar, away from the search: the resets, then whose board this is. */
 .top-bar-end {
   display: flex;
   flex-wrap: wrap;
@@ -191,6 +172,52 @@ button.danger:hover {
 
   #summary strong {
     font-size: 26px;
+  }
+}
+
+/* Which dungeons a character must still have to do to be on the board: a ruled strip between the summary and the
+   cells, the label and then the chips, which wrap. */
+.dungeon-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 14px var(--pad);
+  border-inline: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.dungeon-filters .chips {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+/* A button that stays pressed. It has no box, unlike a tick: pressing it marks nothing as done. */
+.filter {
+  position: relative;
+  padding: 0 14px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.filter[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+/* On a phone the chips go under the label, with the whole width to themselves, and closer together: two lines
+   instead of three. */
+@media (max-width: 640px) {
+  .dungeon-filters {
+    border-inline: 0;
+  }
+
+  .dungeon-filters .chips {
+    flex-basis: 100%;
+    gap: 6px;
+  }
+
+  .filter {
+    padding: 0 10px;
   }
 }
 

@@ -18,7 +18,8 @@ class BoardTest < ActionDispatch::IntegrationTest
 
   test "a card shows power, dungeons left, missing gear and props" do
     get root_path
-    assert_select "##{dom_id(@ereb, :card)}[data-name=ereb][data-left='2']" do
+    assert_select "##{dom_id(@uno, :card)}[data-left=?]", Catalog.dungeon_keys.join(" ")
+    assert_select "##{dom_id(@ereb, :card)}[data-name=ereb][data-left='tod abissal']" do
       assert_select "*", text: /750K/
       assert_select "[data-period=daily]", text: /Today · 1 left/
       assert_select "[data-period=weekly]", text: /This week · 1 left/
@@ -31,6 +32,25 @@ class BoardTest < ActionDispatch::IntegrationTest
       assert_select "*", text: /missing: Máscara, Asas, Tornozeleira/
       assert_select "*", text: /Props\s+0\/72/
     end
+  end
+
+  test "a card with nothing left says so with an empty list" do
+    @ereb.update!(dungeons_done: Catalog.dungeon_keys)
+    get root_path
+    assert_select "##{dom_id(@ereb, :card)}[data-left='']"
+  end
+
+  test "the board has a filter chip for any dungeon and one for each dungeon, none of them on" do
+    get root_path
+    assert_select ".dungeon-filters[role=group][aria-labelledby=dungeon-filters-label]" do
+      assert_select "#dungeon-filters-label", text: "Still to do"
+      assert_equal [ "Any dungeon", "TOD", "Calnat", "Abissal", "Ilusões", "Void 1/2/3", "Void 4" ],
+        css_select(".dungeon-filters button").map { |button| button.text.strip }
+      assert_equal [ nil ] + Catalog.dungeon_keys,
+        css_select(".dungeon-filters button").map { |button| button["data-dungeon"] }
+      assert_select "button[type=button][aria-pressed=false]", 7
+    end
+    assert_select "input[type=checkbox]", 0
   end
 
   test "the summary adds everyone up" do

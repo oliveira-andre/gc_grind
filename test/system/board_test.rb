@@ -39,12 +39,73 @@ class BoardSystemTest < ApplicationSystemTestCase
     assert_field "Search character", with: ""
   end
 
-  test "With dungeons left hides characters that are done, and combines with the search" do
-    check "With dungeons left"
-    assert_selector "[data-board-target=card]", count: 2
-    assert_no_selector "[data-board-target=card]", text: "UNO"
+  test "Any dungeon hides characters that are done, and combines with the search" do
+    filter_by "Any dungeon"
+    assert_shown @ereb, @mari
     fill_in "Search character", with: "un"
-    assert_no_selector "[data-board-target=card]"
+    assert_shown
+    fill_in "Search character", with: ""
+    filter_by "Any dungeon"
+    assert_shown @ereb, @uno, @mari
+  end
+
+  test "a dungeon's chip leaves the characters that still have that dungeon to do" do
+    filter_by "Calnat"
+    assert_pressed_filters "Calnat"
+    assert_shown @mari
+    filter_by "Calnat"
+    assert_pressed_filters
+    assert_shown @ereb, @uno, @mari
+  end
+
+  test "every dungeon has a chip that looks at that dungeon only" do
+    @ereb.update!(dungeons_done: Catalog.dungeon_keys - %w[ abissal tod ])
+    @mari.update!(dungeons_done: Catalog.dungeon_keys - %w[ void_4 tod ])
+    visit root_path
+    { "TOD" => [ @ereb, @mari ], "Calnat" => [], "Abissal" => [ @ereb ], "Ilusões" => [], "Void 1/2/3" => [],
+      "Void 4" => [ @mari ] }.each do |name, shown|
+      filter_by name
+      assert_shown(*shown)
+      filter_by name
+      assert_shown @ereb, @uno, @mari
+    end
+  end
+
+  test "with several chips on, a character with any of those dungeons left stays" do
+    @ereb.update!(dungeons_done: Catalog.dungeon_keys - %w[ abissal ])
+    @mari.update!(dungeons_done: Catalog.dungeon_keys - %w[ void_4 ])
+    visit root_path
+    filter_by "Abissal"
+    assert_shown @ereb
+    filter_by "Void 4"
+    assert_pressed_filters "Abissal", "Void 4"
+    assert_shown @ereb, @mari
+    filter_by "Abissal"
+    assert_shown @mari
+  end
+
+  test "Any dungeon and the dungeons' own chips take each other's place" do
+    filter_by "TOD"
+    filter_by "Abissal"
+    filter_by "Any dungeon"
+    assert_pressed_filters "Any dungeon"
+    assert_shown @ereb, @mari
+    @mari.update!(dungeons_done: Catalog.dungeon_keys - %w[ void_4 ])
+    visit root_path
+    filter_by "Any dungeon"
+    assert_shown @ereb, @mari
+    filter_by "TOD"
+    assert_pressed_filters "TOD"
+    assert_shown @ereb
+  end
+
+  test "a dungeon's chip combines with the search, and no match says so" do
+    filter_by "TOD"
+    fill_in "Search character", with: "mar"
+    assert_shown @mari
+    fill_in "Search character", with: "uno"
+    assert_shown
+    assert_text "No characters match"
   end
 
   test "ticking a dungeon keeps the search in place" do
@@ -81,7 +142,7 @@ class BoardSystemTest < ApplicationSystemTestCase
     fill_in "Search character", with: "uno"
     assert_selector card(@ereb), visible: :hidden
     page.execute_script("document.querySelector(arguments[0]).click()", "#{card(@ereb)} form[action*='/tod/'] button")
-    assert_selector "#{card(@ereb)}[data-left='4']", visible: :all
+    assert_selector "#{card(@ereb)}[data-left='abissal ilusoes void_123 void_4']", visible: :all
     assert_selector card(@ereb), visible: :hidden
     assert_selector "[data-board-target=card]", count: 1
   end
@@ -89,14 +150,26 @@ class BoardSystemTest < ApplicationSystemTestCase
   test "ticking the last dungeon leaves the card in place until the filter is used again" do
     @ereb.update!(dungeons_done: Catalog.dungeon_keys - %w[ tod ])
     visit root_path
-    check "With dungeons left"
+    filter_by "Any dungeon"
     within(card(@ereb)) { click_button "TOD" }
     assert_selector "#{card(@ereb)} [data-period=daily]", text: /0 left/i
-    assert_selector "[data-board-target=card]", count: 2
-    uncheck "With dungeons left"
-    check "With dungeons left"
-    assert_no_selector card(@ereb)
-    assert_selector "[data-board-target=card]", count: 1
+    assert_shown @ereb, @mari
+    filter_by "Any dungeon"
+    filter_by "Any dungeon"
+    assert_shown @mari
+  end
+
+  test "ticking the dungeon the board is narrowed to leaves the card in place until the chip is used again" do
+    filter_by "TOD"
+    assert_shown @ereb, @mari
+    within(card(@ereb)) { click_button "TOD" }
+    assert_selector "#{card(@ereb)} button[aria-pressed=true]", text: "TOD"
+    assert_shown @ereb, @mari
+    assert_pressed_filters "TOD"
+    filter_by "TOD"
+    filter_by "TOD"
+    assert_shown @mari
+    assert @ereb.reload.dungeon_done?("tod")
   end
 
   test "a chip pressed before the reply to another tick on its card and released after it is saved" do
@@ -169,6 +242,22 @@ class BoardSystemTest < ApplicationSystemTestCase
 
   private
     def card(character) = "##{dom_id(character, :card)}"
+
+    # Presses or lets go of a chip of the "Still to do" row. The cards have buttons of the same names.
+    def filter_by(name)
+      within(".dungeon-filters") { click_button name, exact: true }
+    end
+
+    def assert_pressed_filters(*names)
+      assert_selector ".dungeon-filters button[aria-pressed=true]", count: names.size
+      names.each { |name| assert_selector ".dungeon-filters button[aria-pressed=true]", exact_text: name }
+    end
+
+    # Exactly these cards are on the board.
+    def assert_shown(*characters)
+      assert_selector "[data-board-target=card]", count: characters.size
+      characters.each { |character| assert_selector card(character) }
+    end
 
     def dispatch(event, **detail)
       page.execute_script(<<~JS, event, detail)
