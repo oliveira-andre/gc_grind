@@ -1,0 +1,43 @@
+<% content_for :title, "Import · GC Grind" %>
+<% refusal = @refusal || alert %>
+
+<header class="top-bar">
+  <p class="site-title"><%= link_to "GC Grind", root_path %></p>
+</header>
+
+<div class="import">
+  <section class="panel">
+    <h1>Import a spreadsheet</h1>
+    <p>
+      Brings what your sheet says into <strong><%= current_profile.username %></strong>'s board. You see what would
+      change before anything is saved.
+    </p>
+
+    <% if refusal %>
+      <p class="refused" role="alert"><%= refusal %></p>
+    <% end %>
+
+    <%# A plain form, not a Turbo one: the answer to it is a page, the look at what would change. %>
+    <%= form_with url: import_path, multipart: true, class: "import-form", data: { turbo: false } do |form| %>
+      <%= form.label :file, "The sheet, as an Excel file (.xlsx)" %>
+      <%= form.file_field :file, accept: ".xlsx", required: true %>
+      <p class="import-how">In Google Sheets: File > Download > Microsoft Excel (.xlsx).</p>
+      <%= form.button "Read the file", class: "main-action", name: nil %>
+    <% end %>
+  </section>
+
+  <section class="panel import-rules">
+    <h2>What is read</h2>
+    <ul>
+      <li>Power, the Brinco/Piercing grade, Frag Infinito, the títulos and Missões.</li>
+      <li>Which pieces a character has: OK, a name or a number means yes; FALTA or X means no.</li>
+      <li>The props of every piece, from the tab with Personagem and Peça.</li>
+    </ul>
+    <h2>What is not</h2>
+    <ul>
+      <li>The dungeon columns: those ticks are made here.</li>
+      <li>CORE, ATK+AS, Frag Caos, DESMACHE, the numbers under each piece and the names of Anel and Colar.</li>
+      <li>An empty cell changes nothing. A character that is not on your board is skipped.</li>
+    </ul>
+  </section>
+</div>

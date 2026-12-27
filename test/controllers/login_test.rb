@@ -9,7 +9,7 @@ class LoginTest < ActionDispatch::IntegrationTest
   end
 
   test "without a profile every page leads to the login screen" do
-    [ root_path, character_path(@elesis) ].each do |page|
+    [ root_path, character_path(@elesis), new_import_path ].each do |page|
       get page
       assert_redirected_to new_session_path, page
     end
@@ -25,6 +25,8 @@ class LoginTest < ActionDispatch::IntegrationTest
       -> { patch character_path(@elesis), params: { character: { power_k: 999 } }, as: :turbo_stream },
       -> { patch position_character_path(@elesis), params: { position: 1 }, as: :turbo_stream },
       -> { post initial_order_characters_path },
+      -> { post import_path, params: { file: "x" } },
+      -> { post apply_import_path, params: { reading: "x" } },
       -> { post toggle_owned_piece_path(piece), as: :turbo_stream },
       -> { post toggle_prop_piece_path(piece, key: "ataque"), as: :turbo_stream },
       -> { post resets_path(scope: "all") } ].each do |request|

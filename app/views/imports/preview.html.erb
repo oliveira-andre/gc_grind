@@ -1,0 +1,77 @@
+<% content_for :title, "Import · GC Grind" %>
+<% entries = @plan.entries %>
+
+<header class="top-bar">
+  <p class="site-title"><%= link_to "GC Grind", root_path %></p>
+</header>
+
+<div class="import">
+  <section class="panel">
+    <h1>What the import would change</h1>
+
+    <p class="import-summary">
+      <% if entries.any? %>
+        <strong><%= entries.size %></strong> of your <%= pluralize(current_profile.characters.count, "character") %> would change.
+        Nothing is saved yet.
+      <% else %>
+        Nothing would change: the board already has what the sheet says.
+      <% end %>
+    </p>
+
+    <% if @problems.any? %>
+      <div class="import-problems">
+        <h2>Could not be read, so left as they are</h2>
+        <ul>
+          <% @problems.each do |problem| %>
+            <li><%= problem %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <% if @plan.strangers.any? || @plan.absent.any? %>
+      <div class="import-notes">
+        <% if @plan.strangers.any? %>
+          <p>In the sheet and not on your board, so skipped: <%= @plan.strangers.join(", ") %>.</p>
+        <% end %>
+        <% if @plan.absent.any? %>
+          <p>On your board and not in the sheet, so left as they are: <%= @plan.absent.join(", ") %>.</p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="import-actions">
+      <% if entries.any? %>
+        <%= button_to "Apply these changes", apply_import_path, params: { reading: @reading }, class: "main-action",
+                      form: { data: { turbo_confirm: "Change #{pluralize(entries.size, "character")} as shown? There is no undo." } } %>
+      <% end %>
+      <%= link_to "Cancel", root_path, class: "import-cancel" %>
+      <%= link_to "Read another file", new_import_path, class: "import-cancel" %>
+    </div>
+  </section>
+
+  <% if entries.any? %>
+    <div class="import-changes">
+      <% entries.each do |entry| %>
+        <%= tag.section id: dom_id(entry.character, :import), class: "panel import-character" do %>
+          <h2><%= character_picture(entry.character, :icon, class: "card-icon", width: 32, height: 32) %><%= entry.character.name %></h2>
+          <ul class="import-lines">
+            <% entry.lines.each do |line| %>
+              <li><%= line %></li>
+            <% end %>
+          </ul>
+          <% if entry.prop_lines.any? %>
+            <details>
+              <summary>Props, piece by piece</summary>
+              <ul>
+                <% entry.prop_lines.each do |line| %>
+                  <li><%= line %></li>
+                <% end %>
+              </ul>
+            </details>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

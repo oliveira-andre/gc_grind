@@ -11,6 +11,10 @@
                     form: { data: { turbo_confirm: "Are you sure you wanna reorder all positions?" } } do %>
         <%= render "characters/order_icon" %>
       <% end %>
+      <%= link_to new_import_path, class: "import-link", title: "Import a spreadsheet",
+                  aria: { label: "Import a spreadsheet" } do %>
+        <%= render "characters/import_icon" %>
+      <% end %>
     </div>
     <div class="top-bar-end">
       <%= render "characters/resets" %>

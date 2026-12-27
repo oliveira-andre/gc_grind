@@ -530,6 +530,39 @@ Builder's calls made while building and reviewing. Each is cheap to change.
     checkbox did. "A tick never hides a card" holds for them too.
   - On a phone the chips go under their label and sit closer together, so
     the seven take two lines on the common widths.
+- **Importing the spreadsheet.** The player asked to import the sheet, "to
+  not be so heavy and to avoid many errors", and which format is better. The
+  sheet's layout stays that of the second sheet.
+  - Decided by the player: an Excel file (.xlsx), since one download holds
+    both tabs where CSV is a file a tab. X means no, the same as FALTA. The
+    Brinco/Piercing choice takes the sheet's grades (Falta, Em progresso,
+    Épicos, Dimensional, Caos) in place of Falta, Lendário, Caos. Props are
+    imported for all 25: the rows that were a copied placeholder in the
+    first sheet are real now.
+  - Three steps: choose the file; a page that says what would change,
+    character by character, and names each cell that could not be read;
+    then one button that asks first and makes every change or none. The
+    page carries the reading to the last step signed, for an hour, so what
+    is applied is what was shown to that profile.
+  - The sheet wins wherever it says something. An empty cell says nothing.
+    What the sheet has no column for stays, MP included while the piece
+    has room. Characters are matched by name; none is made or removed.
+  - Tabs and columns are found by their headings, not by their names or
+    letters, and hidden tabs are passed over: the sheet keeps its old
+    layout in a hidden one.
+  - Builder's calls: a piece is had when its cell has anything but FALTA
+    or X (OK, the piece's name, the number under ARMA to CAPA). Brinco and
+    Piercing are had with the grades Épicos, Dimensional and Caos, not
+    with Falta or Em progresso. The DESMACHE block is not read: every
+    character has X there while all of them have a grade, so it is not
+    whether they have the pieces. The dungeon columns are not read: an
+    import would wipe the ticks made in the app.
+  - No new gem: an .xlsx is a zip of XML, read with rubyzip and Nokogiri,
+    which the bundle already had. The app still never contacts Google.
+  - The file comes from whoever can reach the app, so what it can make
+    the app do is bounded: its size, what it unpacks to, its tabs, cells
+    and characters, and the problems listed.
+  - There is no undo. The README says to back up before a big import.
 - **Back to the initial order.** The player asked for a button that puts
   every card back in the initial order, asking first with the words "Are
   you sure you wanna reorder all positions?" so that a slip does no harm,
