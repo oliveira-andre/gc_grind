@@ -39,7 +39,7 @@
                 <% end %>
               </td>
             <% end %>
-            <td class="piece-count"><%= piece.props_count %>/<%= piece.props_total %></td>
+            <td class="piece-count"><%= piece.props? ? "#{piece.props_count}/#{piece.props_total}" : "—" %></td>
           <% end %>
         <% end %>
       </tbody>

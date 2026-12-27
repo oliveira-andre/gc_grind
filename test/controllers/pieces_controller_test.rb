@@ -9,7 +9,30 @@ class PiecesControllerTest < ActionDispatch::IntegrationTest
     @anel = @ereb.pieces.find_by!(kind: "anel")
   end
 
-  test "the page lists the fifteen pieces in catalog order with the props each can have" do
+  test "colar and tornozeleira have a Have tick and nothing else" do
+    get character_path(@ereb)
+    colar, tornozeleira = %w[ colar tornozeleira ].map { |kind| @ereb.pieces.find_by!(kind:) }
+    [ colar, tornozeleira ].each do |piece|
+      assert_select "##{dom_id(piece)} form[action$='/owned/toggle']", 1
+      assert_select "##{dom_id(piece)} form[action*='/props/']", 0
+      assert_select "##{dom_id(piece)} .piece-count", text: "—"
+    end
+    assert_select "button[title=?][aria-pressed=false]", "Colar: Have"
+    assert_select "button[title=?][aria-pressed=false]", "Tornozeleira: Have"
+
+    post toggle_owned_piece_path(colar), as: :turbo_stream
+    assert_response :success
+    assert colar.reload.owned
+    assert_includes response.body, "1/17"
+    assert_includes response.body, "0/72"
+    assert_select "##{dom_id(colar)}.piece-complete", 0
+
+    post toggle_prop_piece_path(colar, key: "ataque"), as: :turbo_stream
+    assert_response :not_found
+    assert_equal [], colar.reload.props
+  end
+
+  test "the page lists the seventeen pieces in catalog order with the props each can have" do
     get character_path(@ereb)
     assert_equal Catalog::PIECES.map(&:label),
       css_select("##{dom_id(@ereb, :gear)} tbody th[scope=row]").map { |cell| cell.text.strip }
@@ -62,7 +85,7 @@ class PiecesControllerTest < ActionDispatch::IntegrationTest
     own(@ereb, %w[ elmo anel ])
     set_props(@ereb, "anel", %w[ ataque dano_critico acerto_critico ])
     get character_path(@ereb)
-    assert_select "##{dom_id(@ereb, :gear)}", text: /2\/15/
+    assert_select "##{dom_id(@ereb, :gear)}", text: /2\/17/
     assert_select "##{dom_id(@ereb, :gear)}", text: /3\/72/
     assert_select "##{dom_id(@anel)}", text: /3\/4/
   end

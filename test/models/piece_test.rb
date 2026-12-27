@@ -74,6 +74,16 @@ class PieceTest < ActiveSupport::TestCase
     assert_equal 5, @elmo.props_total
   end
 
+  test "a piece without props is owned or not, takes no prop and is never complete" do
+    colar = @character.pieces.find_by!(kind: "colar")
+    assert_equal [ false, 0, 0 ], [ colar.props?, colar.props_count, colar.props_total ]
+    assert_not colar.complete?
+    assert_raises(ArgumentError) { colar.toggle_prop!("ataque") }
+    assert_equal true, colar.toggle_owned!
+    assert_equal [ true, [], false ], [ colar.reload.owned, colar.props, colar.complete? ]
+    assert @elmo.props?
+  end
+
   test "complete? when every prop that applies is ticked" do
     @anel.update!(props: %w[ acerto_critico dano_critico ataque ataque_especial ])
     @elmo.update!(props: %w[ acerto_critico dano_critico ataque ataque_especial ])

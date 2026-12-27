@@ -1,6 +1,7 @@
 module Catalog
   Dungeon = Data.define(:key, :label, :period)        # period: :daily or :weekly
-  Piece   = Data.define(:key, :label, :without_props) # prop keys that do not exist on this piece
+  # slots: how many props the piece holds, 0 for a piece without props. without_props: prop keys it cannot have.
+  Piece   = Data.define(:key, :label, :slots, :without_props)
   Entry   = Data.define(:key, :label)                 # props, titles, tiers
 
   PERIODS = %i[ daily weekly ].freeze
@@ -20,22 +21,25 @@ module Catalog
   ].map { |key, label, period| Dungeon.new(key:, label:, period:) }.freeze
 
   PIECES = [
-    [ "elmo", "Elmo" ],
-    [ "cota", "Cota" ],
-    [ "calca", "Calça" ],
-    [ "luva", "Luva" ],
-    [ "bota", "Bota" ],
-    [ "capa", "Capa" ],
-    [ "arma", "Arma" ],
-    [ "diadema", "Diadema" ],
-    [ "mascara", "Máscara" ],
-    [ "asas", "Asas" ],
-    [ "facas", "Facas" ],
-    [ "escudo", "Escudo" ],
-    [ "anel", "Anel", [ "back_attack" ] ],
-    [ "brinco", "Brinco", [ "back_attack" ] ],
-    [ "piercing", "Piercing", [ "back_attack" ] ]
-  ].map { |key, label, without_props = []| Piece.new(key:, label:, without_props: without_props.freeze) }.freeze
+    [ "elmo", "Elmo", 5 ],
+    [ "cota", "Cota", 5 ],
+    [ "calca", "Calça", 5 ],
+    [ "luva", "Luva", 5 ],
+    [ "bota", "Bota", 5 ],
+    [ "capa", "Capa", 5 ],
+    [ "arma", "Arma", 5 ],
+    [ "diadema", "Diadema", 5 ],
+    [ "mascara", "Máscara", 5 ],
+    [ "asas", "Asas", 5 ],
+    [ "facas", "Facas", 5 ],
+    [ "escudo", "Escudo", 5 ],
+    [ "anel", "Anel", 4, [ "back_attack" ] ],
+    [ "brinco", "Brinco", 4, [ "back_attack" ] ],
+    [ "piercing", "Piercing", 4, [ "back_attack" ] ],
+    [ "colar", "Colar", 0 ],
+    [ "tornozeleira", "Tornozeleira", 0 ]
+  ].map { |key, label, slots, without_props = []| Piece.new(key:, label:, slots:, without_props: without_props.freeze) }
+   .freeze
 
   PROPS = [
     [ "acerto_critico", "Acerto Crítico" ],
@@ -82,9 +86,17 @@ module Catalog
     PIECES.map(&:key)
   end
 
+  def self.pieces_with_props
+    PIECES.select { |piece| piece.slots.positive? }
+  end
+
+  def self.slots_for(piece_key)
+    piece(piece_key)&.slots.to_i
+  end
+
   def self.props_for(piece_key)
     piece = piece(piece_key)
-    return [] unless piece
+    return [] unless piece&.slots&.positive?
 
     PROPS.reject { |prop| piece.without_props.include?(prop.key) }
   end
@@ -94,7 +106,7 @@ module Catalog
   end
 
   def self.props_per_character
-    piece_keys.sum { |key| props_for(key).size }
+    PIECES.sum(&:slots)
   end
 
   def self.title_keys

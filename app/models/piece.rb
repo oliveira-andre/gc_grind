@@ -33,11 +33,16 @@ class Piece < ApplicationRecord
     (props & Catalog.prop_keys_for(kind)).size
   end
 
+  # How many props the piece holds: what its count is out of.
   def props_total
-    applicable_props.size
+    Catalog.slots_for(kind)
+  end
+
+  def props?
+    props_total.positive?
   end
 
   def complete?
-    props_count == props_total
+    props? && props_count >= props_total
   end
 end
