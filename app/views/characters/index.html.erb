@@ -1,4 +1,4 @@
-<div data-controller="board">
+<div data-controller="board batch">
   <header class="top-bar">
     <h1>GC Grind</h1>
     <div class="filters">
@@ -27,6 +27,8 @@
       <% end %>
     </div>
   </div>
+
+  <%= render "characters/batch", characters: @characters %>
 
   <p class="no-match" role="status" data-board-target="empty" hidden>No characters match</p>
 

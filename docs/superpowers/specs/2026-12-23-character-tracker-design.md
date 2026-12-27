@@ -530,6 +530,25 @@ Builder's calls made while building and reviewing. Each is cheap to change.
     checkbox did. "A tick never hides a card" holds for them too.
   - On a phone the chips go under their label and sit closer together, so
     the seven take two lines on the common widths.
+- **Tick for several.** The player asked to tick dungeons for a batch of
+  characters, because the ones played in one sitting (Dio, Arme and Holy,
+  say) are far apart on the board.
+  - Builder's call: they are chosen by name in one place, not with a box on
+    each card. A line under the chips, "Tick for several", opens to every
+    character as a small button with its icon, and the dungeons below. So
+    nobody has to be scrolled to or searched for, which was the complaint.
+    A box on each card would also not fit the card's header on a phone.
+  - A dungeon's box is ticked when everyone chosen has done it, and shows a
+    dash when only some have. Pressing it marks the dungeon done for all of
+    them, or not done when all of them had it. As everywhere, the request
+    says done or not done, never "flip".
+  - One request marks them all, inside one transaction. A character that
+    does not exist or is another profile's stops it before anybody is
+    marked.
+  - Who is chosen lives in the page: a reload starts with nobody, and the
+    line starts closed. The choice does not depend on what the search or
+    the chips hide, and a tick for several does not bring a hidden card
+    back.
 - **The second sheet (2026-12-27).** The player sent a newer sheet and asked
   for what it has that the app did not: Colar, Tornozeleira, the Abissal
   dungeon, and MP among the props.

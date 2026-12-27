@@ -4,7 +4,8 @@
 <%= tag.article id: dom_id(character, :card), class: "card",
                 data: { board_target: "card", name: character.name.downcase,
                         left: character.dungeons_left_keys.join(" "),
-                        action: "turbo:before-morph-attribute->board#keepHidden" } do %>
+                        action: "turbo:before-morph-attribute->board#keepHidden " \
+                                "turbo:morph-element->batch#cardChanged" } do %>
   <header class="card-header">
     <h2>
       <%= link_to character_path(character) do %>

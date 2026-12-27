@@ -20,6 +20,7 @@ class LoginTest < ActionDispatch::IntegrationTest
     before = [ @elesis.attributes, piece.attributes ]
 
     [ -> { post toggle_dungeon_character_path(@elesis, key: "calnat"), as: :turbo_stream },
+      -> { post mark_dungeon_characters_path(key: "calnat"), params: { ids: [ @elesis.id ], on: true }, as: :turbo_stream },
       -> { post toggle_title_character_path(@elesis, key: "renak"), as: :turbo_stream },
       -> { patch character_path(@elesis), params: { character: { power_k: 999 } }, as: :turbo_stream },
       -> { patch position_character_path(@elesis), params: { position: 1 }, as: :turbo_stream },

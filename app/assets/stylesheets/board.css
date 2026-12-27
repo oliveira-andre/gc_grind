@@ -221,6 +221,98 @@ button.danger:hover {
   }
 }
 
+/* "Tick for several": a strip under the chips that opens to everyone by name and the dungeons to tick for them.
+   Closed, it is one line to press, with a plus that turns into a minus. */
+.batch {
+  border-inline: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.batch summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 var(--pad);
+  list-style: none;
+  cursor: pointer;
+}
+
+.batch summary::-webkit-details-marker {
+  display: none;
+}
+
+.batch summary::before {
+  content: "+";
+  width: 12px;
+  color: var(--ink);
+  font: 500 16px/1 var(--font-ui);
+  text-align: center;
+}
+
+.batch[open] summary::before {
+  content: "−";
+}
+
+.batch summary:hover {
+  color: var(--ink);
+}
+
+.batch-body {
+  display: grid;
+  gap: 12px;
+  padding: 4px var(--pad) 22px;
+}
+
+/* A label over each row of chips: who, then which dungeons. */
+.batch-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: var(--control-height);
+}
+
+.batch-dungeons {
+  margin-bottom: 0;
+}
+
+.batch-who + .batch-label {
+  margin-top: 4px;
+}
+
+.batch-clear {
+  margin-left: 8px;
+  padding: 0 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* A character to choose: its icon and its name. */
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 8px;
+}
+
+.who-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .batch {
+    border-inline: 0;
+  }
+
+  .batch .chips {
+    gap: 6px;
+  }
+}
+
 .no-match {
   padding: 48px var(--pad);
   color: var(--ink-muted);

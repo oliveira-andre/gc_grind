@@ -70,6 +70,25 @@ class LayoutSystemTest < ApplicationSystemTestCase
   end
 
   PHONES.each do |name, width|
+    test "Tick for several, open and with somebody chosen, fits the screen and can be tapped on #{name}" do
+      on_a_phone(width:) do
+        visit root_path
+        find("details.batch summary").click
+        within(".batch-who") { click_button "UNO", exact: true }
+        assert_selector ".batch-dungeons button:not([disabled])", count: Catalog.dungeons.size
+        assert_button "Clear"
+        overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        assert_equal 0, overflow, "the open strip is wider than the phone"
+        assert_empty page.evaluate_script(<<~JS), "too small for a finger"
+          [ ...document.querySelectorAll(".batch summary, .batch button") ]
+            .filter((control) => control.checkVisibility())
+            .map((control) => [ control.textContent.trim(), control.getBoundingClientRect().height ])
+            .filter(([ , height ]) => height < 44)
+            .map(([ name, height ]) => `${name} ${height}px`)
+        JS
+      end
+    end
+
     test "every piece's name fits in its cell of the grid on #{name}" do
       on_a_phone(width:) do
         visit character_path(@pictured)

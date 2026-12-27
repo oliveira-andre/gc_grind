@@ -151,6 +151,20 @@ dungeon, then one for each dungeon. They are buttons that stay pressed, and noth
 Ticking a dungeon on a card never makes that card go away under the pointer: it leaves the next time
 a chip or the search is used. The chips come from the list of dungeons, so a new dungeon gets one.
 
+## Ticking for several characters
+
+Under the chips is a line, "Tick for several". It opens to every character by name and, below them,
+the dungeons.
+
+1. Press the characters you played. They do not have to be near each other on the board.
+2. Press a dungeon: it is ticked for all of them at once, on their cards too.
+
+A dungeon's box is ticked when everyone chosen has done it and shows a dash when only some have.
+Pressing it ticks it for all of them; pressing a ticked one unticks it for all of them. "Clear" lets
+go of everyone. Who is chosen is not saved: a reload starts with nobody.
+
+It is one request, and all or nothing: either every chosen character is marked or none is.
+
 ## Resets
 
 Each reset applies to every character of the profile that is logged in, and to no other profile. It

@@ -135,6 +135,8 @@ button[aria-disabled="true"] {
 .dungeon-group h3,
 #summary p,
 #dungeon-filters-label,
+.batch summary,
+.batch-label,
 .card-progress p:not([class]),
 .gear-header p,
 .gear-table thead th {
@@ -242,6 +244,20 @@ button[aria-disabled="true"] {
   background: var(--violet-texture);
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
+}
+
+/* Done by some of several characters, not by all: a dash in the box, and no ring. */
+.chip[aria-pressed="mixed"]::before {
+  content: "–";
+  content: "–" / "";
+  border-color: var(--violet-bright);
+  color: var(--violet-bright);
+}
+
+/* Nothing to tick it for yet. */
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .chip[aria-pressed="true"]:hover,

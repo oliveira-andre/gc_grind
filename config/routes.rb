@@ -16,6 +16,10 @@ Rails.application.routes.draw do
   resources :profiles, only: :create
 
   resources :characters, only: %i[ show update ] do
+    collection do
+      # One dungeon for several characters at once: the ones named in ids.
+      post "dungeons/:key", action: :mark_dungeon, as: :mark_dungeon
+    end
     member do
       patch "position", action: :move
       post "dungeons/:key/toggle", action: :toggle_dungeon, as: :toggle_dungeon
