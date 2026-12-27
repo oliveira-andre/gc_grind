@@ -101,6 +101,39 @@ class ReorderSystemTest < ApplicationSystemTestCase
     assert_kept %w[ ARME LIRE LASS ELESIS ]
   end
 
+  test "Back to the initial order asks first, then puts every card back where a new board has it" do
+    drag "ELESIS", onto: "ARME"
+    handle("LASS").send_keys(:left)
+    assert_board %w[ LIRE ARME LASS ELESIS ]
+    assert_kept %w[ LIRE ARME LASS ELESIS ]
+
+    accept_confirm("Are you sure you wanna reorder all positions?") { click_button "Back to the initial order" }
+    assert_text "The board is back in its initial order."
+    assert_board NAMES
+    assert_kept NAMES
+  end
+
+  test "saying no to going back to the initial order changes nothing" do
+    drag "ELESIS", onto: "ARME"
+    assert_kept %w[ LIRE ARME ELESIS LASS ]
+
+    dismiss_confirm("Are you sure you wanna reorder all positions?") { click_button "Back to the initial order" }
+    page.refresh # A reorder that went through after all would be stored, and announced here.
+    assert_board %w[ LIRE ARME ELESIS LASS ]
+    assert_no_selector "#flash"
+    assert_kept %w[ LIRE ARME ELESIS LASS ]
+  end
+
+  test "cards can be moved again after going back to the initial order" do
+    drag "ELESIS", onto: "ARME"
+    assert_kept %w[ LIRE ARME ELESIS LASS ]
+    accept_confirm { click_button "Back to the initial order" }
+    assert_board NAMES
+    drag "LASS", onto: "LIRE"
+    assert_board %w[ ELESIS LASS LIRE ARME ]
+    assert_kept %w[ ELESIS LASS LIRE ARME ]
+  end
+
   private
     def card(name) = "##{dom_id(Character.find_by!(name:), :card)}"
 

@@ -530,6 +530,19 @@ Builder's calls made while building and reviewing. Each is cheap to change.
     checkbox did. "A tick never hides a card" holds for them too.
   - On a phone the chips go under their label and sit closer together, so
     the seven take two lines on the common widths.
+- **Back to the initial order.** The player asked for a button that puts
+  every card back in the initial order, asking first with the words "Are
+  you sure you wanna reorder all positions?" so that a slip does no harm,
+  and gave its icon (three staggered bars, Font Awesome Free).
+  - The initial order is the game's, the one a new profile starts with. A
+    character the lists do not name goes after the others, in the order it
+    had. Nothing but the places changes, in one statement, and only on the
+    board of the profile that is logged in.
+  - Builder's call: the button is beside the search, with the icon alone
+    and its name as the tooltip, away from the resets so that it is not
+    hit by someone aiming at one of those. Afterwards the board says "The
+    board is back in its initial order."
+  - There is no undo: the order the player made is not kept anywhere.
 - **Tick for several.** The player asked to tick dungeons for a batch of
   characters, because the ones played in one sitting (Dio, Arme and Holy,
   say) are far apart on the board.

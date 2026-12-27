@@ -223,9 +223,14 @@ page follow it. If a move cannot be saved the card goes back and the "Could not 
 While the search or a "Still to do" chip narrows the board, a card moves past the hidden cards; they
 keep their own places.
 
+The button beside the search (three staggered bars, "Back to the initial order") puts every card back
+where a new board has it. It asks first, "Are you sure you wanna reorder all positions?", because the
+order you made is not kept anywhere else. It changes nothing but the places, and only on your board.
+From a console the same is `Profile.named("b1gb0ss").restore_initial_order!`.
+
 The order is the `position` column, kept by the `acts_as_list` gem. The dragging is SortableJS (MIT),
-a copy of which is in `vendor/javascript`. The handle's icon comes from Font Awesome Free (CC BY 4.0),
-like the one on the reset buttons.
+a copy of which is in `vendor/javascript`. The icons of the handle and of the button back to the
+initial order come from Font Awesome Free (CC BY 4.0), like the one on the reset buttons.
 
 ## Adding a character
 

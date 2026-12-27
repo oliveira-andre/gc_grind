@@ -19,6 +19,8 @@ Rails.application.routes.draw do
     collection do
       # One dungeon for several characters at once: the ones named in ids.
       post "dungeons/:key", action: :mark_dungeon, as: :mark_dungeon
+      # The whole board back in the order a new profile starts with.
+      post "initial_order", action: :restore_order
     end
     member do
       patch "position", action: :move

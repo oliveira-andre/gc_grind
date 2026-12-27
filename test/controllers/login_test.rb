@@ -24,6 +24,7 @@ class LoginTest < ActionDispatch::IntegrationTest
       -> { post toggle_title_character_path(@elesis, key: "renak"), as: :turbo_stream },
       -> { patch character_path(@elesis), params: { character: { power_k: 999 } }, as: :turbo_stream },
       -> { patch position_character_path(@elesis), params: { position: 1 }, as: :turbo_stream },
+      -> { post initial_order_characters_path },
       -> { post toggle_owned_piece_path(piece), as: :turbo_stream },
       -> { post toggle_prop_piece_path(piece, key: "ataque"), as: :turbo_stream },
       -> { post resets_path(scope: "all") } ].each do |request|

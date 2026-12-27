@@ -9,10 +9,43 @@ class CharacterOrderTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def order = Character.ordered.pluck(:name)
+  def order = profile.characters.ordered.pluck(:name)
 
   def move(character, place)
     patch position_character_path(character), params: { position: place }, as: :turbo_stream
+  end
+
+  test "the board has a button back to the initial order, which asks first" do
+    get root_path
+    assert_select "form[action=?][method=post][data-turbo-confirm=?]", initial_order_characters_path,
+                  "Are you sure you wanna reorder all positions?" do
+      assert_select "button[type=submit][title=?][aria-label=?]", "Back to the initial order", "Back to the initial order" do
+        assert_select "svg[aria-hidden=true] path", 1
+      end
+    end
+    assert_includes response.body, "Font Awesome Free", "the icon's licence notice travels with it"
+  end
+
+  test "going back to the initial order puts the board in the game's order and says so" do
+    move @elesis, 4
+    move @lass, 1
+    assert_equal %w[ LASS LIRE ARME ELESIS ], order
+
+    post initial_order_characters_path
+    assert_redirected_to root_path
+    assert_equal %w[ ELESIS LIRE ARME LASS ], order
+    follow_redirect!
+    assert_select "#flash", text: "The board is back in its initial order."
+    assert_equal %w[ ELESIS LIRE ARME LASS ], css_select("[data-board-target=card] h2").map { |heading| heading.text.strip }
+  end
+
+  test "going back to the initial order leaves another profile's board alone" do
+    other = Profile.create!(username: "other")
+    %w[ LASS ELESIS ].each.with_index(1) { |name, position| create_character(name:, position:, profile: other) }
+    move @elesis, 4
+    post initial_order_characters_path
+    assert_equal [ %w[ ELESIS LIRE ARME LASS ], %w[ LASS ELESIS ] ],
+      [ profile.characters.ordered.pluck(:name), other.characters.ordered.pluck(:name) ]
   end
 
   test "moving a character later puts it at that place and the ones between move up" do

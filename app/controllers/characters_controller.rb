@@ -36,6 +36,12 @@ class CharactersController < ApplicationController
     end
   end
 
+  # Every card back where a new board has it. The button asks before it gets here.
+  def restore_order
+    current_profile.restore_initial_order!
+    redirect_to root_path, notice: "The board is back in its initial order.", status: :see_other
+  end
+
   def toggle_dungeon
     return head :not_found unless Catalog.dungeon(params[:key])
 

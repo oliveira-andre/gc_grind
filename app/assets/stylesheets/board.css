@@ -1,6 +1,7 @@
 /* The board: what its top bar holds, the account summary, and one ruled cell per character. */
 
-/* The search: left of the title in a wide window, a line of its own on a phone. */
+/* The search and, beside it, the button back to the initial order: left of the title in a wide window, a line of their
+   own on a phone. */
 .filters {
   display: flex;
   flex: 1 1 320px;
@@ -101,11 +102,21 @@
   padding: 0 12px;
 }
 
-.reset-icon {
+.reset-icon,
+.order-icon {
   flex: none;
   width: 15px;
   height: 15px;
   fill: currentColor;
+}
+
+/* Square, with the icon alone: the name is its tooltip and what a screen reader says. */
+.initial-order {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  padding: 0;
 }
 
 /* Set apart behind a rule, so it is not hit by someone aiming at the other two. */
