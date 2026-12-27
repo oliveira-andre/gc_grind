@@ -47,7 +47,7 @@ class SeedsTest < ActiveSupport::TestCase
   test "account totals match the sheet" do
     summary = AccountSummary.new(Character.ordered.includes(:pieces))
     assert_equal [ 44, 50 ], [ summary.daily_left, summary.daily_total ]
-    assert_equal [ 65, 75 ], [ summary.weekly_left, summary.weekly_total ]
+    assert_equal [ 90, 100 ], [ summary.weekly_left, summary.weekly_total ]
     assert_equal [ 242, 1800 ], [ summary.props_count, summary.props_total ]
     assert_equal [ 29, 375 ], [ summary.complete_pieces, summary.pieces_total ]
   end

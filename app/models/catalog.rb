@@ -13,6 +13,7 @@ module Catalog
   DUNGEONS = [
     [ "tod", "TOD", :daily ],
     [ "calnat", "Calnat", :daily ],
+    [ "abissal", "Abissal", :weekly ],
     [ "ilusoes", "Ilusões", :weekly ],
     [ "void_123", "Void 1/2/3", :weekly ],
     [ "void_4", "Void 4", :weekly ]

@@ -18,12 +18,12 @@ class DungeonResetTest < ActiveSupport::TestCase
   test "daily clears TOD and Calnat for everyone and nothing else" do
     before = kept_state
     assert_equal 2, DungeonReset.run!("daily", profile.characters)
-    assert_equal %w[ ilusoes void_123 void_4 ], @ereb.reload.dungeons_done.sort
+    assert_equal %w[ abissal ilusoes void_123 void_4 ], @ereb.reload.dungeons_done.sort
     assert_equal %w[ void_4 ], @uno.reload.dungeons_done
     assert_equal before, kept_state
   end
 
-  test "weekly clears Ilusões and the Voids for everyone and nothing else" do
+  test "weekly clears Abissal, Ilusões and the Voids for everyone and nothing else" do
     before = kept_state
     assert_equal 2, DungeonReset.run!("weekly", profile.characters)
     assert_equal %w[ calnat tod ], @ereb.reload.dungeons_done.sort

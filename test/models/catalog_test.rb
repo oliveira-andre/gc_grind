@@ -3,10 +3,10 @@ require "test_helper"
 class CatalogTest < ActiveSupport::TestCase
   test "dungeons are split into daily and weekly, in sheet order" do
     assert_equal %w[ tod calnat ], Catalog.dungeon_keys(:daily)
-    assert_equal %w[ ilusoes void_123 void_4 ], Catalog.dungeon_keys(:weekly)
-    assert_equal %w[ tod calnat ilusoes void_123 void_4 ], Catalog.dungeon_keys
-    assert_equal [ "TOD", "Calnat", "Ilusões", "Void 1/2/3", "Void 4" ], Catalog.dungeons.map(&:label)
-    assert_equal :weekly, Catalog.dungeon("void_4").period
+    assert_equal %w[ abissal ilusoes void_123 void_4 ], Catalog.dungeon_keys(:weekly)
+    assert_equal %w[ tod calnat abissal ilusoes void_123 void_4 ], Catalog.dungeon_keys
+    assert_equal [ "TOD", "Calnat", "Abissal", "Ilusões", "Void 1/2/3", "Void 4" ], Catalog.dungeons.map(&:label)
+    assert_equal [ :weekly, :weekly ], [ Catalog.dungeon("void_4").period, Catalog.dungeon("abissal").period ]
   end
 
   test "fifteen pieces in the order of the props tab" do

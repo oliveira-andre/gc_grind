@@ -24,7 +24,7 @@ class ProfileScopeTest < ActionDispatch::IntegrationTest
     get root_path
     assert_equal [ dom_id(@mine, :card), dom_id(@my_lire, :card) ], css_select("[data-board-target=card]").map { |card| card["id"] }
     assert_select "#summary", text: %r{3/4}  # daily dungeons left: two characters, one tick
-    assert_select "#summary", text: %r{6/6}  # weekly dungeons left
+    assert_select "#summary", text: %r{8/8}  # weekly dungeons left
   end
 
   test "another profile's character cannot be opened" do

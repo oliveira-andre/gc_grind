@@ -57,6 +57,18 @@ class BoardSystemTest < ApplicationSystemTestCase
     assert @ereb.reload.dungeon_done?("tod")
   end
 
+  test "Abissal is ticked among the week's dungeons" do
+    within(card(@ereb)) do
+      assert_selector "[data-period=weekly]", text: /4 left/i
+      click_button "Abissal"
+      assert_selector "[data-period=weekly] button[aria-pressed=true]", text: "Abissal"
+      assert_selector "[data-period=weekly]", text: /3 left/i
+      assert_selector "[data-period=daily]", text: /1 left/i
+    end
+    assert_selector "#summary [data-stat=weekly]", text: "7/12"
+    assert_equal %w[ abissal calnat ], @ereb.reload.dungeons_done.sort
+  end
+
   test "a tick leaves the cards the search hid hidden" do
     fill_in "Search character", with: "ere"
     within(card(@ereb)) { click_button "TOD" }
@@ -69,7 +81,7 @@ class BoardSystemTest < ApplicationSystemTestCase
     fill_in "Search character", with: "uno"
     assert_selector card(@ereb), visible: :hidden
     page.execute_script("document.querySelector(arguments[0]).click()", "#{card(@ereb)} form[action*='/tod/'] button")
-    assert_selector "#{card(@ereb)}[data-left='3']", visible: :all
+    assert_selector "#{card(@ereb)}[data-left='4']", visible: :all
     assert_selector card(@ereb), visible: :hidden
     assert_selector "[data-board-target=card]", count: 1
   end

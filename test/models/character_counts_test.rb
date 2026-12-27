@@ -9,13 +9,13 @@ class CharacterCountsTest < ActiveSupport::TestCase
   end
 
   test "dungeons left by period" do
-    assert_equal [ 1, 2, 3 ],
+    assert_equal [ 1, 3, 4 ],
       [ @character.dungeons_left(:daily), @character.dungeons_left(:weekly), @character.dungeons_left ]
   end
 
   test "a stored dungeon that is no longer in the lists changes nothing" do
     @character.update_columns(dungeons_done: %w[ calnat old_raid ])
-    assert_equal [ 1, 3 ], [ @character.dungeons_left(:daily), @character.dungeons_left(:weekly) ]
+    assert_equal [ 1, 4 ], [ @character.dungeons_left(:daily), @character.dungeons_left(:weekly) ]
   end
 
   test "gear" do
