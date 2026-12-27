@@ -9,7 +9,8 @@
   <div class="batch-body">
     <p class="batch-label">
       <span id="batch-who-label">Characters</span> · <span data-batch-target="count">none chosen</span>
-      <button type="button" class="batch-clear" data-batch-target="clear" data-action="batch#clear" hidden>Clear</button>
+      <button type="button" class="batch-action" data-batch-target="all" data-action="batch#chooseAll">Select all</button>
+      <button type="button" class="batch-action" data-batch-target="clear" data-action="batch#clear" hidden>Clear</button>
     </p>
     <div class="batch-who chips" role="group" aria-labelledby="batch-who-label">
       <% characters.each do |character| %>

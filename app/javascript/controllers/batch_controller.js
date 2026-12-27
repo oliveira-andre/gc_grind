@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // nowhere else. What a dungeon's box shows is worked out from the cards, which list the dungeons their character has
 // left.
 export default class extends Controller {
-  static targets = [ "who", "dungeon", "count", "hint", "clear" ]
+  static targets = [ "who", "dungeon", "count", "hint", "all", "clear" ]
 
   connect() {
     this.refresh()
@@ -12,6 +12,12 @@ export default class extends Controller {
 
   choose({ currentTarget: chip }) {
     chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"))
+    this.refresh()
+  }
+
+  // Everyone on the board, whatever the search or the chips hide.
+  chooseAll() {
+    this.whoTargets.forEach((chip) => chip.setAttribute("aria-pressed", "true"))
     this.refresh()
   }
 
@@ -34,6 +40,7 @@ export default class extends Controller {
 
     this.countTarget.textContent = anyone ? `${chosen.length} chosen` : "none chosen"
     this.hintTarget.textContent = anyone ? "a tick is for all of them" : "choose characters first"
+    this.allTarget.hidden = chosen.length === this.whoTargets.length
     this.clearTarget.hidden = !anyone
 
     this.dungeonTargets.forEach((box) => {
