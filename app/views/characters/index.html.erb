@@ -5,6 +5,12 @@
       <input type="search" class="search" placeholder="Search character" aria-label="Search character" autocomplete="off"
              data-board-target="search"
              data-action="input->board#filter change->board#filter search->board#filter keydown.esc->board#clear">
+      <%# Undoes every move made by dragging. It asks first: the order the player made is not kept anywhere else. %>
+      <%= button_to initial_order_characters_path, class: "initial-order", title: "Back to the initial order",
+                    aria: { label: "Back to the initial order" },
+                    form: { data: { turbo_confirm: "Are you sure you wanna reorder all positions?" } } do %>
+        <%= render "characters/order_icon" %>
+      <% end %>
     </div>
     <div class="top-bar-end">
       <%= render "characters/resets" %>

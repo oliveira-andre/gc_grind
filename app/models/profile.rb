@@ -26,6 +26,23 @@ class Profile < ApplicationRecord
 
   # The game's characters go to the end of the board in the game's order. Those the profile already has stay as they
   # are, so this is also how a character that joins the game later reaches a profile.
+  # Puts the board back in the game's order, the one a new profile starts with. A character the lists do not name goes
+  # after the others, in the order it had. Only the places change, and in one statement, so every card moves or none
+  # does. Says how many characters the board has.
+  def restore_initial_order!
+    characters.update_all([ <<~SQL.squish, Catalog.character_names, id ])
+      position = (
+        SELECT place FROM (
+          SELECT id, ROW_NUMBER() OVER (
+            ORDER BY array_position(ARRAY[?]::varchar[], name) NULLS LAST, position, id
+          ) AS place
+          FROM characters WHERE profile_id = ?
+        ) AS ranked
+        WHERE ranked.id = characters.id
+      )
+    SQL
+  end
+
   def add_missing_characters!
     (Catalog.character_names - characters.pluck(:name)).each { |name| characters.create!(name:) }
   end
