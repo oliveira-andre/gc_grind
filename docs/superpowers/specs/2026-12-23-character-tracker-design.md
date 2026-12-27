@@ -554,7 +554,8 @@ Builder's calls made while building and reviewing. Each is cheap to change.
   - Not taken from the second sheet, because the player did not ask: the
     CORE and ATK+AS columns, the names written in the Brinco/Piercing and
     Anel columns, Frag Caos, and the numbers under each piece. Calnat stays
-    a daily dungeon although that sheet's first tab no longer has it. None
+    a daily dungeon although that sheet's first tab no longer has it: the
+    player was asked and said to keep it. None
     of the sheet's values were copied into the player's profile or into the
     seed file.
 - **Seed file.** An unknown key stops the seed run with a message that names
@@ -598,8 +599,8 @@ The builder made these from the sheet alone. Each is cheap to change.
    hold 5, it is one number per piece in the lists.
 6. **Colar and Tornozeleira have no props**, and their names and levels in
    the sheet are not kept: only whether the character has the piece.
-7. **Calnat stays**, and nothing from the second sheet was imported: the
-   new pieces start as missing and Abissal as not done for everyone.
+7. **Nothing from the second sheet was imported**: the new pieces start as
+   missing and Abissal as not done for everyone.
 
 ## Appendix: the sheet on 2026-12-23
 
