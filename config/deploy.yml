@@ -1,45 +1,43 @@
 # Name of your application. Used to uniquely configure containers.
 service: gc_grind
 
-# Name of the container image (use your-user/app-name on external registries).
-image: gc_grind
+# Name of the container image.
+image: oliveiraandre/gc_grind
 
 # Deploy to these servers.
+# TLS and host routing are handled by Caddy on the host (see Caddyfile snippet
+# below); Kamal just publishes the app container to 127.0.0.1:3070.
 servers:
   web:
-    - 192.168.0.1
+    hosts:
+      - <%= ENV.fetch("GC_GRIND_HOST") %>
+    proxy: false
+    options:
+      publish: ["127.0.0.1:3070:80"]
   # job:
   #   hosts:
   #     - 192.168.0.1
   #   cmd: bin/jobs
 
-# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
-# If used with Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
-#
-# Using an SSL proxy like this requires turning on config.assume_ssl and config.force_ssl in production.rb!
-#
-# Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
-#
-# proxy:
-#   ssl: true
-#   host: app.example.com
-
-# Where you keep your container images.
 registry:
-  # Alternatives: hub.docker.com / registry.digitalocean.com / ghcr.io / ...
-  server: localhost:5555
-
-  # Needed for authenticated registries.
-  # username: your-user
+  # Specify the registry server, if you're not using Docker Hub
+  # server: registry.digitalocean.com / ghcr.io / ...
+  username:
+    - KAMAL_REGISTRY_USERNAME
 
   # Always use an access token rather than real password when possible.
-  # password:
-  #   - KAMAL_REGISTRY_PASSWORD
+  password:
+    - KAMAL_REGISTRY_PASSWORD
 
 # Inject ENV variables into containers (secrets come from .kamal/secrets).
 env:
   secret:
     - RAILS_MASTER_KEY
+    - DATABASE_URL
+    - CACHE_DATABASE_URL
+    - QUEUE_DATABASE_URL
+    - CABLE_DATABASE_URL
+    - GC_GRIND_DOMAIN
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
@@ -64,12 +62,25 @@ aliases:
   console: app exec --interactive --reuse "bin/rails console"
   shell: app exec --interactive --reuse "bash"
   logs: app logs -f
-  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
+  dbc: app exec --interactive --reuse "bin/rails dbconsole"
 
-# Use a persistent storage volume for sqlite database files and local Active Storage files.
-# Recommended to change this to a mounted volume path that is backed up off server.
+
+# Active Storage files live on the HOST at /opt/gc_grind_storage (bind mount),
+# so uploads are directly browsable/backupable on the server. Dev videos never
+# enter the image: /storage is git- and docker-ignored, and Kamal builds from a
+# clone of the committed tree.
+#
+# ONE-TIME migration from the old named volume (run on the server BEFORE the
+# first deploy with this config — the container runs as uid/gid 1000, so the
+# chown is required or every upload will fail with EACCES):
+#   sudo mkdir -p /opt/gc_grind_storage
+#   sudo rsync -a /var/lib/docker/volumes/gc_grind_storage/_data/ /opt/gc_grind_storage/
+#   sudo chown -R 1000:1000 /opt/gc_grind_storage
+# Keep the old `gc_grind_storage` volume as a backup until the switch is
+# verified, then remove it with: docker volume rm gc_grind_storage
 volumes:
-  - "gc_grind_storage:/rails/storage"
+  - "/opt/gc_grind_storage:/rails/storage"
+
 
 # Bridge fingerprinted assets, like JS and CSS, between versions to avoid
 # hitting 404 on in-flight requests. Combines all files from new and old
@@ -117,3 +128,4 @@ builder:
 #     port: 6379
 #     directories:
 #       - data:/data
+
