@@ -6,14 +6,14 @@ image: oliveiraandre/gc_grind
 
 # Deploy to these servers.
 # TLS and host routing are handled by Caddy on the host (see Caddyfile snippet
-# below); Kamal just publishes the app container to 127.0.0.1:3070.
+# below); Kamal just publishes the app container to 127.0.0.1:4000.
 servers:
   web:
     hosts:
       - <%= ENV.fetch("GC_GRIND_HOST") %>
     proxy: false
     options:
-      publish: ["127.0.0.1:3070:80"]
+      publish: ["127.0.0.1:4000:80"]
   # job:
   #   hosts:
   #     - 192.168.0.1
