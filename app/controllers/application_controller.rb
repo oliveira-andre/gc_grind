@@ -1,6 +1,8 @@
 class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
+  # An app drawing the preview of a link is let through whatever browser it says it is: Messages on an iPhone fetches
+  # the page as Safari 9, and would be given "unsupported browser" in place of the page that names the app's icon.
+  allow_browser versions: :modern, unless: :link_preview?
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
@@ -18,6 +20,12 @@ class ApplicationController < ActionController::Base
 
     def require_profile
       redirect_to new_session_path, status: :see_other unless current_profile
+    end
+
+    # The two names such an app adds to whatever else it calls itself, so that sites answer it as they answer Facebook
+    # and Twitter, the first to draw previews.
+    def link_preview?
+      request.user_agent.to_s.match?(/facebookexternalhit|Twitterbot/i)
     end
 
     # Kept by the browser until the profile is switched there: with no password to type, logging in again and again

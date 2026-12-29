@@ -4,6 +4,8 @@
     <title><%= content_for(:title) || "GC Grind" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <%# The name under the icon on an iPhone's home screen, which would otherwise be the title of the page. %>
+    <meta name="apple-mobile-web-app-title" content="GC Grind">
     <meta name="application-name" content="GC Grind">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#16171d">
@@ -14,12 +16,21 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <%# The app's icon. bin/icons cuts every file named here and in the manifest from app/assets/images/icon.png. %>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <%# What a phone or a computer installs the app as: its name, its colours and its icons. %>
+    <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%# What another app shows beside a link to this one. The picture's address is whole: that app has no page to
+        complete it from. %>
+    <meta property="og:site_name" content="GC Grind">
+    <meta property="og:title" content="GC Grind">
+    <meta property="og:description" content="Grand Chase character tracker">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="<%= request.base_url %>/icon-maskable-512.png">
+    <meta name="twitter:card" content="summary">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>

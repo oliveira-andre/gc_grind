@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Cuts the app's icon, app/assets/images/icon.png, into the files in public/ that browsers, phones and other apps ask
+# for. Run it again after changing the icon. Needs ImageMagick (brew install imagemagick).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+source=app/assets/images/icon.png
+# What stands behind the drawing wherever it cannot be see-through: --canvas in application.css, which is also the
+# theme-color of the layout and of the manifest.
+canvas="#16171d"
+
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+# The drawing alone, in the middle of a square. The picture has a wide empty margin around it, and specks in that
+# margin too faint to see that would otherwise count as its edge.
+box=$(magick "$source" -alpha extract -threshold 5% -format "%@" info:)
+side=$(magick "$source" -crop "$box" +repage -format "%[fx:max(w,h)]" info:)
+magick "$source" -crop "$box" +repage -background none -gravity center -extent "${side}x${side}" "$scratch/drawing.png"
+
+# The drawing edge to edge, see-through around it: a browser tab, a bookmark, and an installed app on a computer.
+see_through() {
+  magick "$scratch/drawing.png" -resize "$1x$1" -strip "public/$2"
+}
+
+# The drawing on a square of the canvas colour, with room around it. An iPhone rounds the corners of the square, and
+# an Android phone cuts a circle or another shape of its own out of the middle of it, so the drawing has to stay
+# within the middle four fifths. Messaging apps show the same square beside a link.
+tile() {
+  magick -size "$1x$1" "xc:$canvas" \
+    \( "$scratch/drawing.png" -resize "$(($1 * 66 / 100))x" \) -gravity center -composite \
+    -strip "PNG24:public/$2"
+}
+
+# Asked for at this address by anything that shows a site's icon without reading the page first.
+magick "$scratch/drawing.png" -define icon:auto-resize=48,32,16 public/favicon.ico
+
+see_through 192 icon-192.png
+see_through 512 icon-512.png
+tile 180 apple-touch-icon.png
+tile 512 icon-maskable-512.png

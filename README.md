@@ -107,6 +107,27 @@ The fonts in `app/assets/fonts` are the open faces the reference names: Inter an
 the SIL Open Font License 1.1 (<https://openfontlicense.org>). They are the Latin variable files
 from Fontsource, served by the app itself, so nothing is fetched from another site.
 
+## The icon
+
+`app/assets/images/icon.png` is the app's icon. `bin/icons` (it needs ImageMagick) cuts it into the
+files in `public/` that the layout and `/manifest.json` name:
+
+| File | Shown |
+| --- | --- |
+| `favicon.ico`, `icon-192.png` | in a browser tab, on a bookmark, in a list of sites |
+| `apple-touch-icon.png` | on an iPhone's home screen (Share, then Add to Home Screen) |
+| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | where Android or a computer installs the app |
+| `icon-maskable-512.png` | beside a link to the app sent in a messaging app |
+
+To change the icon, replace the picture and run `bin/icons` again. It cuts the empty margin off, so
+any square picture with a see-through background will do. The first two kinds stay see-through
+around the drawing. The others put it on the canvas colour with room around it: an iPhone paints
+black whatever is see-through, and Android cuts a shape of its own out of the middle.
+
+A phone keeps the icon it was given: after a change, take the app off the home screen and add it
+again. Messages fetches a page to preview a link under the name of a very old Safari, so
+`ApplicationController` lets link previews past `allow_browser`.
+
 ## Character pictures
 
 A character can have two pictures, both files in `app/assets/images/characters`:
